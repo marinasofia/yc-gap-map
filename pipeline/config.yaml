@@ -1,0 +1,59 @@
+# All pipeline parameters in one place.
+
+paths:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  labels_dir: data/labels
+  rfs: data/rfs.json
+  site_data_dir: site/public/data
+
+fetch:
+  url: https://yc-oss.github.io/api/companies/all.json
+  timeout_seconds: 60
+  retries: 8
+  # Refuse anything larger than this to avoid surprises.
+  max_bytes: 50000000
+
+clean:
+  description_chars: 500
+  # Batch strings that are allowed to fail parsing. Rows with them are dropped and logged.
+  unparsed_batches_allowed: ["Unspecified"]
+
+embed:
+  # all-MiniLM-L6-v2 is faster; BAAI/bge-small-en-v1.5 is better.
+  model: sentence-transformers/all-MiniLM-L6-v2
+  # Pinned Hugging Face commit, so every rebuild uses identical weights.
+  revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+  model_files:
+    - modules.json
+    - config.json
+    - config_sentence_transformers.json
+    - sentence_bert_config.json
+    - 1_Pooling/config.json
+    - model.safetensors
+    - tokenizer.json
+    - tokenizer_config.json
+    - special_tokens_map.json
+    - vocab.txt
+  batch_size: 64
+  cache_file: embed_cache.npz
+
+cluster:
+  seed: 42
+  map_2d:
+    n_neighbors: 15
+    min_dist: 0.1
+  cluster_space:
+    n_components: 12
+    n_neighbors: 30
+    min_dist: 0.0
+  hdbscan:
+    # Tuned 2026-11-10: "eom" collapses to 2 giant clusters; "leaf" 15/10 gives 63.
+    min_cluster_size: 15
+    min_samples: 10
+    cluster_selection_method: leaf
+  # HDBSCAN leaves about half the points as noise. Each noise point joins the cluster
+  # most of its k nearest core neighbors belong to, if that share is at least min_share.
+  soft_assign:
+    k: 15
+    min_share: 0.6
