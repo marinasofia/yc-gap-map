@@ -57,3 +57,36 @@ cluster:
   soft_assign:
     k: 15
     min_share: 0.6
+
+gaps:
+  bridges:
+    # Centroid cosine similarity window: related, but not the same market.
+    min_relatedness: 0.45
+    max_relatedness: 0.80
+    # A company is "near" a point if its cosine similarity to it is at least this.
+    # Score uses the valley ratio: companies near the midpoint divided by companies near
+    # the sparser of the two centroids. A low ratio means an empty space between two markets.
+    near_radius: 0.60
+    top_n: 30
+    # Drop bridges whose midpoint sits on top of an existing cluster centroid.
+    max_midpoint_to_any_other_centroid: 0.85
+  graveyard:
+    min_inactive_share: 0.30
+    max_median_dead_year: 2019
+    recent_from_year: 2022
+    # Flag only if few companies were funded since recent_from_year.
+    max_recent_share: 0.25
+    min_dead: 8
+  rfs:
+    # Company counts as an answer if cosine similarity to the RFS text (title plus the
+    # first 600 characters) is at least this. Tuned 2026-11-11: 0.50 left 53 of 147 near empty.
+    match_threshold: 0.45
+    closest_n: 5
+    # Requests with fewer batches than this since posting are marked too new to judge.
+    min_batches_since: 3
+  momentum:
+    years: 3
+    rising_ratio: 1.25
+    cooling_ratio: 0.80
+    # Clusters with fewer companies than this in the window are labeled steady.
+    min_companies: 15

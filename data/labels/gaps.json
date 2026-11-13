@@ -1,0 +1,711 @@
+[
+  {
+    "id": "bridge-28-32",
+    "type": "bridge",
+    "keep": true,
+    "title": "Group Trips as a Social Network",
+    "pitch": "A social app where friends plan, book, and relive trips together, so the trip itself becomes the shared feed.",
+    "why_now": "LLM agents can now plan and book a full itinerary, so the hard part left is the group coordination that social apps are good at.",
+    "nearest": [
+      "basement",
+      "loopt",
+      "tab",
+      "everyme",
+      "getgoing"
+    ],
+    "anchor": [
+      "Online Travel Booking",
+      "Consumer Social Networks"
+    ]
+  },
+  {
+    "id": "bridge-5-23",
+    "type": "bridge",
+    "keep": true,
+    "title": "Text First Mental Health",
+    "pitch": "Therapy and peer support delivered entirely over iMessage and SMS, where people already talk, with a clinician in the loop.",
+    "why_now": "Business iMessage and RCS APIs now exist, and LLMs can triage and support between sessions at near zero cost.",
+    "nearest": [
+      "mentalhappy",
+      "in-your-corner",
+      "chatwoot",
+      "koko-2",
+      "hipmob"
+    ],
+    "anchor": [
+      "Online Mental Health Care",
+      "Business Messaging Platforms"
+    ]
+  },
+  {
+    "id": "bridge-28-48",
+    "type": "bridge",
+    "keep": true,
+    "title": "Clothes Waiting at Your Destination",
+    "pitch": "Rent a curated wardrobe that is delivered to your hotel and picked up when you leave, so you travel with a carry on.",
+    "why_now": "Airline bag fees keep rising, and AI styling plus clothing rental logistics are now cheap enough to serve single trips.",
+    "nearest": [
+      "getgoing",
+      "dressd",
+      "style-lend",
+      "duffel",
+      "warpfy"
+    ],
+    "anchor": [
+      "Online Travel Booking",
+      "Online Fashion Retail"
+    ]
+  },
+  {
+    "id": "bridge-6-22",
+    "type": "bridge",
+    "keep": true,
+    "title": "Mixed Reality Workouts",
+    "pitch": "Coached strength and cardio sessions in mixed reality headsets, with form correction from the headset cameras.",
+    "why_now": "Consumer headsets now have passthrough video and hand tracking, and on device models can track body pose in real time.",
+    "nearest": [
+      "fitnessai",
+      "hybrd",
+      "tempo",
+      "avametric",
+      "lifecast"
+    ],
+    "anchor": [
+      "AI Fitness Coaching",
+      "Augmented and Virtual Reality"
+    ]
+  },
+  {
+    "id": "bridge-28-33",
+    "type": "bridge",
+    "keep": true,
+    "title": "IRL Trips for Online Communities",
+    "pitch": "Turn gaming and hobby communities into group travel: tournaments, meetups, and retreats booked in one place.",
+    "why_now": "Online communities on Discord are larger than ever, and AI agents make small group logistics cheap to run.",
+    "nearest": [
+      "let-s-do-this",
+      "startplaying-games",
+      "getgoing",
+      "a-thinking-ape",
+      "pocket-worlds"
+    ],
+    "anchor": [
+      "Online Travel Booking",
+      "Gaming Communities"
+    ]
+  },
+  {
+    "id": "bridge-34-36",
+    "type": "bridge",
+    "keep": true,
+    "title": "Drones That Inspect the Grid",
+    "pitch": "Autonomous drones that inspect power lines, substations, and solar farms and file the work orders themselves.",
+    "why_now": "Grid buildout for AI data centers is straining utilities, and drone autonomy plus vision models no longer need a pilot per flight.",
+    "nearest": [
+      "voltair",
+      "seaflight-technologies",
+      "invertix",
+      "aikido-technologies",
+      "condor-energy"
+    ],
+    "anchor": [
+      "Energy and Grid Software",
+      "Drones and Drone Defense"
+    ]
+  },
+  {
+    "id": "bridge-23-28",
+    "type": "bridge",
+    "keep": true,
+    "title": "Travel Agent in Your Texts",
+    "pitch": "A travel agent you text like a friend: it books, rebooks after delays, and handles refunds without an app.",
+    "why_now": "LLM agents can now operate airline and hotel systems, and business messaging channels reach every phone.",
+    "nearest": [
+      "onesignal",
+      "hipmob",
+      "glowing-io",
+      "laudspeaker",
+      "sendhub"
+    ],
+    "anchor": [
+      "Business Messaging Platforms",
+      "Online Travel Booking"
+    ]
+  },
+  {
+    "id": "bridge-5-33",
+    "type": "bridge",
+    "keep": true,
+    "title": "Games That Treat Anxiety",
+    "pitch": "Clinically validated games for anxiety, ADHD, and social skills that therapists can prescribe and track.",
+    "why_now": "Digital therapeutics now have FDA pathways and reimbursement codes, and generative AI cuts game production cost.",
+    "nearest": [
+      "koko-2",
+      "in-your-corner",
+      "flow-club",
+      "startplaying-games",
+      "mentalhappy"
+    ],
+    "anchor": [
+      "Online Mental Health Care",
+      "Gaming Communities"
+    ]
+  },
+  {
+    "id": "bridge-5-32",
+    "type": "bridge",
+    "keep": true,
+    "title": "Social Apps for Loneliness",
+    "pitch": "A friendship app built around small recurring groups instead of feeds, measured on loneliness scores rather than time spent.",
+    "why_now": "Loneliness is now treated as a public health issue, and AI can match and nudge small groups that last.",
+    "nearest": [
+      "koko-2",
+      "wakie",
+      "in-your-corner",
+      "mentalhappy",
+      "selia"
+    ],
+    "anchor": [
+      "Online Mental Health Care",
+      "Consumer Social Networks"
+    ]
+  },
+  {
+    "id": "bridge-6-33",
+    "type": "bridge",
+    "keep": true,
+    "title": "Fitness Leagues With Friends",
+    "pitch": "Turn workouts into seasonal team leagues with rankings, rivalries, and live events between friend groups.",
+    "why_now": "Wearables already log every workout, so a league needs no new hardware, only the social layer.",
+    "nearest": [
+      "let-s-do-this",
+      "hybrd",
+      "aviron-interactive",
+      "closer-sports",
+      "pocket-worlds"
+    ],
+    "anchor": [
+      "AI Fitness Coaching",
+      "Gaming Communities"
+    ]
+  },
+  {
+    "id": "bridge-26-32",
+    "type": "bridge",
+    "keep": true,
+    "title": "Listening Together Again",
+    "pitch": "A social music app where friends discover and listen together in real time, built on licensed catalogs.",
+    "why_now": "Streaming licensing is standardized now, and AI curation can make a small friend group feel like a radio station.",
+    "nearest": [
+      "whyd",
+      "rhythmm",
+      "here",
+      "argo",
+      "songkick"
+    ],
+    "anchor": [
+      "Music Sharing Apps",
+      "Consumer Social Networks"
+    ]
+  },
+  {
+    "id": "bridge-29-34",
+    "type": "bridge",
+    "keep": true,
+    "title": "Energy Upgrade Finance for Small Business",
+    "pitch": "Find every rebate and tax credit for heat pumps, solar, and storage, then finance the rest against the energy savings.",
+    "why_now": "Clean energy incentives are now transferable tax credits, and AI can read utility bills and fill the paperwork.",
+    "nearest": [
+      "gaiascope",
+      "numero",
+      "spark",
+      "carbonchain",
+      "jasmine-energy"
+    ],
+    "anchor": [
+      "Nonprofit and SMB Finance",
+      "Energy and Grid Software"
+    ]
+  },
+  {
+    "id": "bridge-2-25",
+    "type": "bridge",
+    "keep": true,
+    "title": "Biosecurity for AI Designed Biology",
+    "pitch": "Screening and red teaming for DNA synthesis orders and protein design models, sold to labs and synthesis providers.",
+    "why_now": "AI protein design is now cheap and fast, and DNA synthesis screening rules are tightening.",
+    "nearest": [
+      "twentytwo",
+      "halmos-labs",
+      "veria-labs",
+      "miracle",
+      "adaptyv"
+    ],
+    "anchor": [
+      "Drug Discovery Biotech",
+      "AI Offensive Security"
+    ]
+  },
+  {
+    "id": "bridge-44-54",
+    "type": "bridge",
+    "keep": true,
+    "title": "Kitchen Space Marketplace",
+    "pitch": "A marketplace for restaurant ready commercial kitchens and storefronts, with build out costs and permits priced in.",
+    "why_now": "Ghost kitchen closures freed up equipped space, and AI can estimate build out and permit timelines from listings.",
+    "nearest": [
+      "tablevibe-co",
+      "cuboh",
+      "purple-plate",
+      "explorex",
+      "avo-2"
+    ],
+    "anchor": [
+      "Real Estate Marketplaces",
+      "Restaurant Ordering and Delivery"
+    ]
+  },
+  {
+    "id": "graveyard-26",
+    "type": "graveyard",
+    "keep": true,
+    "title": "Music Apps, Second Try",
+    "pitch": "A dozen YC music sharing and creation apps died before 2020. Generative audio changes what a music app can be: you make the music, not only share it.",
+    "why_now": "Music generation models now produce full songs, and labels have started licensing catalogs for AI.",
+    "nearest": [
+      "mixy",
+      "jamiphy",
+      "artifact",
+      "supertone"
+    ],
+    "anchor": "Music Sharing Apps"
+  },
+  {
+    "id": "graveyard-48",
+    "type": "graveyard",
+    "keep": true,
+    "title": "Fashion Retail, Rebuilt by AI",
+    "pitch": "Half of YC's online fashion companies are dead, mostly from returns and inventory risk. AI fit prediction and on demand production attack both.",
+    "why_now": "Virtual try on and body measurement from phone photos now work, and small batch manufacturing is cheaper.",
+    "nearest": [
+      "bezel",
+      "ole",
+      "fetchr",
+      "dgi-apparel"
+    ],
+    "anchor": "Online Fashion Retail"
+  },
+  {
+    "id": "graveyard-22",
+    "type": "graveyard",
+    "keep": true,
+    "title": "AR and VR After the Headset Wait",
+    "pitch": "Most YC AR and VR companies died between 2014 and 2019 waiting for hardware. The hardware is shipping now.",
+    "why_now": "Mixed reality headsets and smart glasses are on the market, and AI can generate 3D content that used to need a studio.",
+    "nearest": [
+      "illuminant-surgical",
+      "dream3d",
+      "digitalcarbon",
+      "mofe",
+      "clay"
+    ],
+    "anchor": "Augmented and Virtual Reality"
+  },
+  {
+    "id": "graveyard-32",
+    "type": "graveyard",
+    "keep": true,
+    "title": "Consumer Social, AI Native",
+    "pitch": "Fifty YC social networks are inactive. AI companions and generated content give new social apps something to do from day one.",
+    "why_now": "Generative media gives every user content to share, and AI agents can seed and moderate small communities.",
+    "nearest": [
+      "status",
+      "teamout",
+      "the-ankler",
+      "yourquote",
+      "mentorcam"
+    ],
+    "anchor": "Consumer Social Networks"
+  },
+  {
+    "id": "graveyard-33",
+    "type": "graveyard",
+    "keep": true,
+    "title": "Gaming Communities Without Studios",
+    "pitch": "Many YC mobile game and gaming community startups died on content cost. AI generated games let communities make their own.",
+    "why_now": "Generative models can now produce game assets, levels, and characters in minutes.",
+    "nearest": [
+      "durioo",
+      "roforco",
+      "trendex-connect-with-stars",
+      "playmaker",
+      "pensil"
+    ],
+    "anchor": "Gaming Communities"
+  },
+  {
+    "id": "rfs-rfs5-development-on-handhelds",
+    "type": "rfs",
+    "keep": true,
+    "title": "Build Software From Your Phone",
+    "pitch": "Paul Graham asked for handheld development in 2009 and no YC company answered. Coding agents make it real: describe the app, review the diff, ship from a phone.",
+    "why_now": "Coding agents write and test the code, so the human mostly reviews, which a phone is good enough for.",
+    "nearest": [
+      "vectordash",
+      "kamcord",
+      "thunkable",
+      "synthetic-minds",
+      "flutterflow"
+    ],
+    "anchor": "Development on Handhelds"
+  },
+  {
+    "id": "rfs-2018-cleaner-commodities",
+    "type": "rfs",
+    "keep": true,
+    "title": "Deforestation Free Commodities",
+    "pitch": "Traceable, cleaner supply chains for palm oil, cocoa, beef, and timber, which YC asked for in 2018 and has not funded since.",
+    "why_now": "The EU deforestation regulation requires proof of origin, and satellite imagery plus AI can verify it per plot.",
+    "nearest": [
+      "swadesi-way",
+      "c16-biosciences",
+      "bamboo",
+      "eden-farm",
+      "yezza"
+    ],
+    "anchor": "Cleaner Commodities"
+  },
+  {
+    "id": "rfs-x26-modern-metal-mills",
+    "type": "rfs",
+    "keep": true,
+    "title": "Fast American Metal Mills",
+    "pitch": "Short run rolling and tube mills that deliver in days, not 8 to 30 weeks. No YC company has answered since the request.",
+    "why_now": "Reshoring and defense demand need fast metal supply, and software scheduling can make small mills profitable.",
+    "nearest": [
+      "organizely",
+      "ultrasonium",
+      "manifold-2",
+      "provenmetal",
+      "mass-magnetics"
+    ],
+    "anchor": "Modern Metal Mills"
+  },
+  {
+    "id": "rfs-x26-infra-for-government-fraud-hunters",
+    "type": "rfs",
+    "keep": true,
+    "title": "Tools for Government Fraud Investigators",
+    "pitch": "Data and AI tooling for the investigators who chase Medicare and procurement fraud. Zero YC matches since the request.",
+    "why_now": "AI forged documents raise the stakes, and agencies now buy AI from startups.",
+    "nearest": [
+      "hesper-ai",
+      "elithia",
+      "govguard",
+      "particularity",
+      "verdict-machine"
+    ],
+    "anchor": "Infra for Government Fraud Hunters"
+  },
+  {
+    "id": "rfs-f26-the-primer",
+    "type": "rfs",
+    "keep": true,
+    "title": "The Primer",
+    "pitch": "An adaptive AI book that teaches a child to read and think through stories tuned to their life, as in The Diamond Age.",
+    "why_now": "LLMs can now hold a consistent voice, remember a child's history, and generate stories and images on the fly.",
+    "nearest": [
+      "audora",
+      "proto",
+      "cardinal-square",
+      "perceptual-labs",
+      "ageospatial"
+    ],
+    "anchor": "The Primer"
+  },
+  {
+    "id": "rfs-rfs9-kill-hollywood",
+    "type": "rfs",
+    "keep": true,
+    "title": "AI Native Film Studio",
+    "pitch": "YC funds AI video tools, but not studios that replace Hollywood. A studio that makes and distributes films with AI is still unanswered.",
+    "why_now": "Video models now produce photorealistic shots, so a small team can make a feature length film.",
+    "nearest": [
+      "wefunder",
+      "cinapse",
+      "new-story",
+      "gas-pos",
+      "true3d"
+    ],
+    "anchor": "Kill Hollywood"
+  },
+  {
+    "id": "rfs-2015-cities-of-the-future",
+    "type": "rfs",
+    "keep": true,
+    "title": "Infrastructure for Megacities",
+    "pitch": "Water, transit, and housing systems built for cities of 40 million people, mostly in fast growing countries.",
+    "why_now": "Cheap sensors and AI can run city systems at a cost fast growing cities can afford.",
+    "nearest": [
+      "nimbus",
+      "localyze",
+      "nextdrop",
+      "purpose-finance",
+      "culdesac"
+    ],
+    "anchor": "Cities of the Future"
+  },
+  {
+    "id": "rfs-f26-proving-youre-human",
+    "type": "rfs",
+    "keep": true,
+    "title": "Proof You Are Human",
+    "pitch": "Identity checks that defeat deepfake voice and video on calls, for finance teams and help desks.",
+    "why_now": "Real time voice and video clones are now cheap, and fraud through fake calls is rising fast.",
+    "nearest": [
+      "deepmark",
+      "hopper",
+      "peritai",
+      "elithia",
+      "particularity"
+    ],
+    "anchor": "Proving You're Human"
+  },
+  {
+    "id": "rfs-rfs1-the-future-of-journalism",
+    "type": "rfs",
+    "keep": true,
+    "title": "What Replaces Newspapers",
+    "pitch": "The 2009 request is still mostly open: a business that pays for original reporting now that aggregators and AI summarize everything.",
+    "why_now": "AI answers now sit between readers and publishers, and AI labs are starting to pay for news content.",
+    "nearest": [
+      "newslabs",
+      "jumpcut",
+      "forum",
+      "newscatcher",
+      "naytev"
+    ],
+    "anchor": "The Future of Journalism"
+  },
+  {
+    "id": "rfs-s24-eliminating-healthcare-middlemen",
+    "type": "rfs",
+    "keep": true,
+    "title": "Cut Out Healthcare Middlemen",
+    "pitch": "Direct pricing between employers, providers, and pharmacies that removes PBMs and brokers.",
+    "why_now": "Price transparency rules now expose negotiated rates, and AI can run claims without a large administrator.",
+    "nearest": [
+      "spine",
+      "cova",
+      "tivara",
+      "claim-health",
+      "convexia"
+    ],
+    "anchor": "Eliminating Middlemen in Healthcare"
+  },
+  {
+    "id": "rfs-f25-using-llms-instead-government-consulting",
+    "type": "rfs",
+    "keep": true,
+    "title": "LLMs Instead of Government Consultants",
+    "pitch": "Software that does the analysis work governments now pay consultants over 100 billion dollars a year for.",
+    "why_now": "There is political pressure to cut consulting spend, and LLMs can produce the reports and analysis.",
+    "nearest": [
+      "capto",
+      "verdant",
+      "fed10",
+      "hillstar",
+      "elimentary"
+    ],
+    "anchor": "Using LLMs Instead of Government Consulting"
+  },
+  {
+    "id": "rfs-s26-ai-for-low-pesticide-agriculture",
+    "type": "rfs",
+    "keep": true,
+    "title": "Low Pesticide Farming With AI",
+    "pitch": "Precision weeding and pest control that cuts chemical use, with only two YC matches since the request.",
+    "why_now": "Vision models and cheap robots can target single weeds, and pests keep evolving resistance.",
+    "nearest": [
+      "molagri",
+      "nitroduck",
+      "agnost-ai",
+      "wondertx",
+      "isengard-industries-inc"
+    ],
+    "anchor": "AI for Low-Pesticide Agriculture"
+  },
+  {
+    "id": "rfs-2018-longevity-and-anti-aging",
+    "type": "rfs",
+    "keep": true,
+    "title": "Longevity Therapeutics",
+    "pitch": "Therapies that slow aging itself, which YC asked for in 2018 and has funded only three times since.",
+    "why_now": "Aging biomarkers and AI drug design make longevity trials shorter and cheaper to run.",
+    "nearest": [
+      "gerostate-alpha",
+      "dorian-therapeutics",
+      "sequence-bio",
+      "twentytwo",
+      "eat-blueprint"
+    ],
+    "anchor": "Longevity and Anti-aging"
+  },
+  {
+    "id": "rfs-s24-spatial-computing",
+    "type": "rfs",
+    "keep": true,
+    "title": "Spatial Computing Apps",
+    "pitch": "Apps and tools for mixed reality, which YC asked for in 2024 with few answers. See also the AR and VR graveyard.",
+    "why_now": "Headsets with passthrough are shipping and AI can generate 3D scenes from text.",
+    "nearest": [
+      "constor",
+      "hud",
+      "mireye",
+      "kanopy",
+      "praxis-robotics"
+    ],
+    "anchor": "Spatial Computing"
+  },
+  {
+    "id": "bridge-5-12",
+    "type": "bridge",
+    "keep": false,
+    "reason": "Weak pairing: mental health plus coding schools does not suggest a clear product.",
+    "anchor": [
+      "Online Mental Health Care",
+      "Online Coding Schools"
+    ]
+  },
+  {
+    "id": "bridge-23-60",
+    "type": "bridge",
+    "keep": false,
+    "reason": "YC already funds many stablecoin payment companies; the chat angle is thin.",
+    "anchor": [
+      "Business Messaging Platforms",
+      "Crypto Wallets and DeFi"
+    ]
+  },
+  {
+    "id": "bridge-2-43",
+    "type": "bridge",
+    "keep": false,
+    "reason": "YC already funds lab data platforms (Scispot, TetraScience).",
+    "anchor": [
+      "Drug Discovery Biotech",
+      "Data Analytics Platforms"
+    ]
+  },
+  {
+    "id": "bridge-55-58",
+    "type": "bridge",
+    "keep": false,
+    "reason": "Merchant developer platforms are crowded and funded.",
+    "anchor": [
+      "Online Storefronts and Marketplaces",
+      "Cloud Hosting and DevOps"
+    ]
+  },
+  {
+    "id": "bridge-43-54",
+    "type": "bridge",
+    "keep": false,
+    "reason": "Restaurant analytics is already funded (ZeroStorefront, Cuboh, Tablevibe).",
+    "anchor": [
+      "Data Analytics Platforms",
+      "Restaurant Ordering and Delivery"
+    ]
+  },
+  {
+    "id": "graveyard-23",
+    "type": "graveyard",
+    "keep": false,
+    "reason": "Already reviving: YC funded several iMessage and RCS infrastructure companies since 2023.",
+    "anchor": "Business Messaging Platforms"
+  },
+  {
+    "id": "graveyard-54",
+    "type": "graveyard",
+    "keep": false,
+    "reason": "Still actively funded: 27 restaurant and delivery companies since 2022.",
+    "anchor": "Restaurant Ordering and Delivery"
+  },
+  {
+    "id": "rfs-f26-the-future-of-american-defense",
+    "type": "rfs",
+    "keep": false,
+    "reason": "YC clearly funds defense; the drone cluster is the fastest rising on the map. The low match count comes from this request's Army acquisition wording.",
+    "anchor": "The Future of American Defense"
+  },
+  {
+    "id": "rfs-f26-the-best-time-to-build-in-crypto",
+    "type": "rfs",
+    "keep": false,
+    "reason": "Broad request, and YC funds crypto every batch.",
+    "anchor": "The Best Time to Build in Crypto"
+  },
+  {
+    "id": "rfs-rfs3-things-built-on-twitter",
+    "type": "rfs",
+    "keep": false,
+    "reason": "Tied to a 2009 platform; no longer meaningful.",
+    "anchor": "Things Built on Twitter"
+  },
+  {
+    "id": "rfs-rfs7-applications-of-facebook-instant-personalization",
+    "type": "rfs",
+    "keep": false,
+    "reason": "YC retired this request itself.",
+    "anchor": "Applications of Facebook Instant Personalization"
+  },
+  {
+    "id": "rfs-2014-hollywood-2-0",
+    "type": "rfs",
+    "keep": false,
+    "reason": "Duplicate of Kill Hollywood.",
+    "anchor": "Hollywood 2.0"
+  },
+  {
+    "id": "rfs-w25-manufacture-in-usa",
+    "type": "rfs",
+    "keep": false,
+    "reason": "Clearly funded: the autonomous manufacturing cluster grew every year since.",
+    "anchor": "Manufacture in the USA"
+  },
+  {
+    "id": "rfs-w25-new-space-companies",
+    "type": "rfs",
+    "keep": false,
+    "reason": "Clearly funded: the satellites and launch cluster is rising.",
+    "anchor": "New Space Companies"
+  },
+  {
+    "id": "rfs-rfs8-ephemeralization-apps",
+    "type": "rfs",
+    "keep": false,
+    "reason": "Tablet era request; the idea has been absorbed by phones.",
+    "anchor": "Ephemeralization Apps"
+  },
+  {
+    "id": "rfs-2018-government-2-0",
+    "type": "rfs",
+    "keep": false,
+    "reason": "Vague request, and YC funds government AI heavily now.",
+    "anchor": "Government 2.0"
+  },
+  {
+    "id": "rfs-x26-make-llms-easy-to-train",
+    "type": "rfs",
+    "keep": false,
+    "reason": "Training tooling is a funded area (31 matches before the request).",
+    "anchor": "Make LLMs Easy to Train"
+  },
+  {
+    "id": "rfs-rfs6-ipad-applications",
+    "type": "rfs",
+    "keep": false,
+    "reason": "Tablet era request; no longer meaningful.",
+    "anchor": "iPad Applications"
+  }
+]
