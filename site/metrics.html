@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="How Y Combinator cohorts end up: survival by batch year, the sectors that fail most, the clusters rising fastest, and Requests for Startups nobody answered." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'" />
+    <title>YC Gap Map: metrics</title>
+  </head>
+  <body class="metrics">
+    <nav class="topnav" aria-label="Pages">
+      <span class="brand">YC Gap Map</span>
+      <a href="./">Map</a>
+      <a href="./metrics.html" aria-current="page">Metrics</a>
+    </nav>
+
+    <main>
+      <header class="intro">
+        <h1>What happens to YC companies</h1>
+        <p class="sub" id="intro">Loading metrics...</p>
+      </header>
+
+      <section aria-label="Headline numbers">
+        <div class="tiles" id="tiles"></div>
+      </section>
+
+      <section class="panel-block">
+        <h2>Cohort survival</h2>
+        <p class="sub">Status today of each batch year's companies. Older cohorts show how a YC class ends up; young ones have not had time to fail.</p>
+        <div class="legend-row" id="cohort-legend"></div>
+        <div class="chart" id="cohort-chart"></div>
+        <details class="table-view">
+          <summary>Show as table</summary>
+          <div class="table-wrap"><table id="cohort-table"></table></div>
+        </details>
+      </section>
+
+      <div class="two-col">
+        <section class="panel-block">
+          <h2>Fastest rising sectors</h2>
+          <p class="sub" id="rising-sub">Map clusters whose share of each batch grew most over the last three years.</p>
+          <div class="table-wrap"><table id="rising"></table></div>
+        </section>
+        <section class="panel-block">
+          <h2>Cooling sectors</h2>
+          <p class="sub">Clusters whose share of each batch shrank most over the same years.</p>
+          <div class="table-wrap"><table id="cooling"></table></div>
+        </section>
+      </div>
+
+      <section class="panel-block">
+        <h2>Sectors that die most often</h2>
+        <p class="sub" id="dying-sub">Failure rate among companies in mature cohorts.</p>
+        <div class="seg" id="dying-mode" role="group" aria-label="Group by">
+          <button type="button" data-mode="sectors" aria-pressed="true">By industry</button>
+          <button type="button" data-mode="clusters" aria-pressed="false">By map cluster</button>
+        </div>
+        <div class="table-wrap"><table id="dying"></table></div>
+      </section>
+
+      <section class="panel-block">
+        <h2>Unanswered Requests for Startups</h2>
+        <p class="sub" id="rfs-sub">Requests with the fewest similar companies funded after they were posted.</p>
+        <div class="coverage" id="rfs-coverage"></div>
+        <div class="table-wrap"><table id="rfs"></table></div>
+      </section>
+    </main>
+
+    <footer class="credit wide" id="credit"></footer>
+    <div id="tip" class="tooltip" role="status" hidden></div>
+
+    <script type="module" src="/src/metrics.ts"></script>
+  </body>
+</html>

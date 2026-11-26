@@ -1,0 +1,332 @@
+/* Metrics page. Builds on style.css tokens; the map page's fixed layout is undone here. */
+
+html:has(body.metrics),
+body.metrics {
+  height: auto;
+  overflow: auto;
+}
+
+body.metrics {
+  --surface: #ffffff;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  font-variant-numeric: tabular-nums;
+}
+
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px max(16px, calc((100vw - 1080px) / 2));
+  background: rgba(250, 250, 248, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.topnav .brand {
+  font-weight: 700;
+  margin-right: auto;
+}
+
+.topnav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.topnav a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 2px 0 var(--accent);
+}
+
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 8px;
+}
+
+.intro h1 {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.intro .sub {
+  font-size: 15px;
+  max-width: 720px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 8px 0 20px;
+}
+
+.tile {
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.tile p {
+  margin: 0;
+}
+
+.tile-label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.tile-value {
+  margin: 6px 0 4px !important;
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.tile-note {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.panel-block {
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+.panel-block h2 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key .swatch,
+.tip-row .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.chart .grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.chart .axis {
+  stroke: var(--axis);
+  stroke-width: 1;
+}
+
+.chart .tick {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.chart .hit {
+  fill: transparent;
+  cursor: default;
+}
+
+.chart .col path {
+  transition: opacity 0.12s;
+}
+
+.chart svg:has(.col.hover) .col:not(.hover) path {
+  opacity: 0.45;
+}
+
+.tip-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.tip-val {
+  margin-left: auto;
+  padding-left: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-view {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.table-view summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid var(--axis);
+  vertical-align: bottom;
+}
+
+td {
+  padding: 7px 10px 7px 0;
+  border-bottom: 1px solid var(--grid);
+  vertical-align: middle;
+}
+
+th.num,
+td.num {
+  text-align: right;
+}
+
+tbody tr:hover {
+  background: #f6f6f3;
+}
+
+.spark-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.spark rect {
+  fill: #4a7fc1;
+}
+
+.rate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.rate-bar {
+  width: 64px;
+  height: 6px;
+  background: #ededea;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.rate-fill {
+  display: block;
+  height: 100%;
+  background: #8e8e93;
+  border-radius: 3px;
+}
+
+#dying-mode {
+  max-width: 300px;
+  margin-bottom: 4px;
+}
+
+.coverage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.chip strong {
+  color: var(--ink);
+}
+
+.chip-unanswered {
+  border-color: var(--accent);
+}
+
+.credit.wide {
+  position: static;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 4px 16px 28px;
+  line-height: 1.5;
+  pointer-events: auto;
+}
+
+@media (max-width: 720px) {
+  .two-col {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .intro h1 {
+    font-size: 22px;
+  }
+
+  .panel-block {
+    padding: 14px;
+  }
+
+  .tile-value {
+    font-size: 22px;
+  }
+
+  .topnav {
+    gap: 14px;
+  }
+}

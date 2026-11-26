@@ -7,7 +7,7 @@ export const DEAD = "#b3b3b3";
 export const STATUS_COLORS: Record<string, string> = {
   Active: "#3f9d73",
   Acquired: "#4a7fc1",
-  Public: "#8a5cc7",
+  Public: "#f2a600",
   Inactive: "#bdbdbd",
 };
 
