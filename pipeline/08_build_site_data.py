@@ -42,6 +42,12 @@ def safe_url(u: str) -> str:
     parts = urlsplit(u)
     if parts.scheme.lower() not in ("http", "https") or not parts.netloc or any(c in u for c in " \"'<>"):
         return ""
+    try:
+        parts.port  # raises on junk such as "javascript:alert(1)" read as host:port
+    except ValueError:
+        return ""
+    if "." not in (parts.hostname or ""):
+        return ""
     return u
 
 
