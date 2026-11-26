@@ -13,7 +13,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from common import ROOT, get_logger, load_config, path
+from common import ROOT, get_logger, load_config, match_labels, path
 
 embed = importlib.import_module("03_embed")
 clean = importlib.import_module("02_clean")
@@ -26,10 +26,7 @@ def load(cfg):
     df = df.join(pd.read_parquet(interim / "clusters.parquet", columns=["cluster"]))
     vecs = np.load(interim / "embeddings.npy")
     stats = json.loads((interim / "cluster_stats.json").read_text(encoding="utf-8"))
-    labels_file = path(cfg, "labels_dir") / "clusters.json"
-    names = {}
-    if labels_file.exists():
-        names = {l["cluster"]: l["name"] for l in json.loads(labels_file.read_text(encoding="utf-8"))}
+    names = {c: lab["name"] for c, lab in match_labels(cfg).items()}
     return df, vecs, stats, names
 
 

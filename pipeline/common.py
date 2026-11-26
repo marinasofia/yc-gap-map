@@ -75,3 +75,43 @@ def latest_raw(cfg: dict) -> Path:
     if not files:
         raise FileNotFoundError(f"No raw data in {raw_dir}. Run 01_fetch.py first.")
     return files[-1]
+
+
+def match_labels(cfg: dict, log: logging.Logger | None = None) -> dict[int, dict]:
+    """Map current cluster ids to labels in data/labels/clusters.json.
+
+    Cluster ids change whenever the data changes, so each label keeps the slugs of its
+    most central companies. A label goes to the current cluster that holds the most of
+    them, greedily, if it holds at least labels.min_overlap. Returns {cluster: label}.
+    """
+    import json
+
+    import pandas as pd
+
+    labels_file = ROOT / cfg["paths"]["labels_dir"] / "clusters.json"
+    if not labels_file.exists():
+        return {}
+    labels = json.loads(labels_file.read_text(encoding="utf-8"))
+    members = pd.read_parquet(ROOT / cfg["paths"]["interim_dir"] / "clusters.parquet", columns=["slug", "cluster"])
+    where = dict(zip(members["slug"], members["cluster"]))
+    pairs = []
+    for k, lab in enumerate(labels):
+        hits = pd.Series([where.get(s, -1) for s in lab["sample_slugs"]])
+        for c, n in hits[hits >= 0].value_counts().items():
+            pairs.append((int(n), k, int(c)))
+    pairs.sort(key=lambda p: (-p[0], p[1], p[2]))
+    out: dict[int, dict] = {}
+    used: set[int] = set()
+    for n, k, c in pairs:
+        if n < cfg["labels"]["min_overlap"] or k in used or c in out:
+            continue
+        out[c] = labels[k]
+        used.add(k)
+    if log:
+        clusters = set(members["cluster"]) - {-1}
+        moved = sum(c != lab["cluster"] for c, lab in out.items())
+        log.info("labels matched %d of %d clusters (%d renumbered), %d labels unused",
+                 len(out), len(clusters), moved, len(labels) - len(used))
+        for c in sorted(clusters - set(out)):
+            log.warning("cluster %d has no label: rerun 05_label_export and label it", c)
+    return out

@@ -58,6 +58,15 @@ cluster:
     k: 15
     min_share: 0.6
 
+labels:
+  # A label follows its cluster across reruns if at least this many of its 15 sample
+  # companies are still in that cluster.
+  min_overlap: 5
+
+site:
+  # Shown when a company has no one liner: the start of its long description.
+  fallback_chars: 140
+
 gaps:
   bridges:
     # Centroid cosine similarity window: related, but not the same market.
