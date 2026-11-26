@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Every Y Combinator company on one map, with the gaps between them: empty space, graveyards, and unanswered Requests for Startups." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'" />
+    <title>YC Gap Map</title>
+  </head>
+  <body>
+    <canvas id="map" aria-label="Map of Y Combinator companies"></canvas>
+
+    <header class="card" id="controls">
+      <h1>YC Gap Map</h1>
+      <p class="sub" id="subtitle">Loading companies...</p>
+
+      <div class="group" role="radiogroup" aria-label="Color by">
+        <span class="label">Color</span>
+        <div class="seg" id="color-mode">
+          <button type="button" data-mode="cluster" aria-pressed="true">Cluster</button>
+          <button type="button" data-mode="status" aria-pressed="false">Status</button>
+          <button type="button" data-mode="year" aria-pressed="false">Batch year</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="label">Gaps</span>
+        <label class="toggle"><input type="checkbox" id="layer-bridge" checked /><span class="swatch bridge"></span>Empty space</label>
+        <label class="toggle"><input type="checkbox" id="layer-graveyard" checked /><span class="swatch graveyard"></span>Graveyard</label>
+        <label class="toggle"><input type="checkbox" id="layer-rfs" checked /><span class="swatch rfs"></span>Unanswered requests</label>
+        <label class="toggle sub-toggle"><input type="checkbox" id="only-dead" />Only dead companies</label>
+      </div>
+
+      <div id="legend" class="legend" hidden></div>
+    </header>
+
+    <div id="tooltip" class="tooltip" role="status" hidden></div>
+
+    <aside id="panel" class="panel" aria-hidden="true">
+      <button type="button" class="close" id="panel-close" aria-label="Close">&times;</button>
+      <p class="kind" id="panel-kind"></p>
+      <h2 id="panel-title"></h2>
+      <p class="pitch" id="panel-pitch"></p>
+      <h3>Why now</h3>
+      <p id="panel-why"></p>
+      <h3>The numbers</h3>
+      <ul class="numbers" id="panel-numbers"></ul>
+      <h3>Nearest existing companies</h3>
+      <ul class="nearest" id="panel-nearest"></ul>
+      <button type="button" class="copy" id="panel-copy">Copy idea</button>
+      <p class="fine">The pitch and why now are machine drafted from the data. Treat them as starting points, not checked facts.</p>
+    </aside>
+
+    <footer class="credit" id="credit"></footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
