@@ -1,0 +1,55 @@
+"""Checks on the JSON the site loads: shape, consistency across files, and size."""
+
+from conftest import ROOT
+
+
+def test_companies_columns_align(site_data):
+    c = site_data["companies"]
+    n = len(c["name"])
+    for key in ("slug", "one_liner", "website", "x", "y", "cluster", "status", "batch"):
+        assert len(c[key]) == n, key
+    assert max(c["status"]) < len(c["statuses"])
+    assert max(c["batch"]) < len(c["batches"])
+
+
+def test_clusters_and_gaps_reference_real_ids(site_data):
+    ids = {k["id"] for k in site_data["clusters"]}
+    assert set(site_data["companies"]["cluster"]) - {-1} <= ids
+    for g in site_data["gaps"]:
+        assert set(g["clusters"]) <= ids, g["id"]
+
+
+def test_meta_counts_match(site_data):
+    assert site_data["meta"]["companies"] == len(site_data["companies"]["name"])
+    assert site_data["meta"]["clusters"] == len(site_data["clusters"])
+
+
+def test_site_data_under_two_megabytes():
+    total = sum(p.stat().st_size for p in (ROOT / "site" / "public" / "data").glob("*.json"))
+    assert total < 2_000_000, total
+
+
+def test_metrics_agree_with_map_data(site_data):
+    m, c = site_data["metrics"], site_data["companies"]
+    assert m["kpis"]["companies"] == len(c["name"])
+    assert m["kpis"]["clusters"] == len(site_data["clusters"])
+    assert sum(r["companies"] for r in m["cohorts"]) == len(c["name"])
+    assert m["dbt"]["models"] > 0 and m["dbt"]["tests"] > 0
+
+
+def test_metrics_shares_and_order(site_data):
+    m = site_data["metrics"]
+    for r in m["cohorts"]:
+        assert abs(r["active"] + r["acquired"] + r["public"] + r["inactive"] - 1) < 1e-3, r["year"]
+    rates = [r["failure_rate"] for r in m["dying_sectors"]]
+    assert rates == sorted(rates, reverse=True)
+    assert all(r["ratio"] is None or r["ratio"] >= 1 for r in m["rising"])
+    assert all(r["ratio"] <= 1 for r in m["cooling"])
+
+
+def test_momentum_on_map_matches_metrics(site_data):
+    trend = {k["id"]: k["trend"] for k in site_data["clusters"]}
+    for r in site_data["metrics"]["rising"]:
+        assert trend[r["cluster"]] == "rising"
+    for r in site_data["metrics"]["cooling"]:
+        assert trend[r["cluster"]] == "cooling"
