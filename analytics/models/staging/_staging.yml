@@ -1,0 +1,143 @@
+version: 2
+
+models:
+  - name: stg_companies
+    description: One row per YC company from the cleaned pipeline output, with typed batch fields and industries split into top level and sub industry.
+    columns:
+      - name: company_id
+        description: yc-oss company id.
+        data_tests: [unique, not_null]
+      - name: slug
+        description: YC directory slug, the join key across every model.
+        data_tests: [unique, not_null]
+      - name: company_name
+        description: Company name as listed by YC.
+        data_tests: [not_null]
+      - name: status
+        description: Current status in the YC directory.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Active", "Acquired", "Public", "Inactive"]
+      - name: batch_code
+        description: Short batch code, for example W21 (winter 2021) or X25 (spring 2025).
+        data_tests: [not_null]
+      - name: batch_season
+        description: Season of the batch.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Winter", "Spring", "Summer", "Fall"]
+      - name: batch_year
+        description: Year of the batch.
+        data_tests:
+          - not_null
+          - between:
+              arguments: {min_value: 2005, max_value: 2030}
+      - name: batch_sort
+        description: Sortable batch key, year times 4 plus the season index.
+        data_tests: [not_null]
+      - name: batch_date
+        description: Approximate start date of the batch.
+      - name: team_size
+        description: Self reported team size, may be null.
+      - name: industry
+        description: Top level industry (B2B, Consumer, Fintech and so on), Unspecified when missing.
+        data_tests: [not_null]
+      - name: sub_industry
+        description: Sub industry, for example Social or Payments. Null for about a fifth of companies.
+      - name: industry_count
+        description: Number of industry values yc-oss lists for the company.
+
+  - name: stg_cluster_assignments
+    description: Cluster and 2D map position per company.
+    columns:
+      - name: slug
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_companies')
+                field: slug
+      - name: cluster_id
+        description: HDBSCAN cluster after soft assignment, -1 for noise.
+        data_tests: [not_null]
+      - name: is_noise
+        description: True when the company is in no cluster.
+      - name: is_core_point
+        description: True when HDBSCAN placed the company directly, false when soft assigned or noise.
+      - name: map_x
+        description: UMAP x coordinate, rounded to 3 decimals.
+      - name: map_y
+        description: UMAP y coordinate, rounded to 3 decimals.
+
+  - name: stg_cluster_labels
+    description: Human readable cluster names, matched to the current cluster ids.
+    columns:
+      - name: cluster_id
+        data_tests: [unique, not_null]
+      - name: cluster_name
+        description: Two to four word name.
+        data_tests: [unique, not_null]
+      - name: cluster_description
+        description: One sentence description.
+
+  - name: stg_rfs
+    description: One row per Request for Startups topic across YC's lists since 2009.
+    columns:
+      - name: rfs_id
+        data_tests: [unique, not_null]
+      - name: rfs_title
+        data_tests: [not_null]
+      - name: rfs_list
+        description: Which RFS list the topic came from, for example "Summer 2025" or "RFS 5".
+      - name: posted
+        description: Year and month the topic was posted or first archived.
+      - name: date_basis
+        description: How the posted date was established.
+      - name: first_batch_code
+        description: First batch that could answer the request.
+      - name: first_batch_sort
+        description: Sort key of first_batch_code, comparable to stg_companies.batch_sort.
+        data_tests: [not_null]
+
+  - name: stg_rfs_matches
+    description: Company and RFS pairs whose embedding similarity is at or above the configured threshold.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["rfs_id", "slug"]
+    columns:
+      - name: rfs_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_rfs')
+                field: rfs_id
+      - name: slug
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_companies')
+                field: slug
+      - name: similarity
+        description: Cosine similarity of the company and RFS embeddings.
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+
+  - name: stg_python_momentum
+    description: Momentum labels from 06_gaps.py. Only used by the reconciliation test.
+    columns:
+      - name: cluster_id
+        data_tests: [unique, not_null]
+
+  - name: stg_python_rfs
+    description: RFS match counts from 06_gaps.py. Only used by the reconciliation test.
+    columns:
+      - name: rfs_id
+        data_tests: [unique, not_null]

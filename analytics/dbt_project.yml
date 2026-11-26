@@ -1,0 +1,40 @@
+name: yc_gap_map
+version: "1.0.0"
+config-version: 2
+profile: yc_gap_map
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages", "logs"]
+
+flags:
+  # No telemetry to dbt Labs, and no machine user id in the published docs.
+  send_anonymous_usage_stats: false
+
+vars:
+  # Year the data was fetched. 07_analytics.py passes the real value from the raw file name.
+  as_of_year: 2026
+  # A cohort counts as mature once it is at least this many years old. Young cohorts
+  # have not had time to fail, so failure rates compare mature cohorts only.
+  mature_cohort_years: 5
+  # Sectors and clusters with fewer mature companies than this are left out of rankings.
+  min_sector_companies: 30
+  # Early failure rate (cohorts 2 to 4 years old) is left empty below this many companies.
+  min_early_companies: 10
+  # Momentum and RFS defaults. 07_analytics.py passes the values from pipeline/config.yaml.
+  momentum_years: 3
+  rising_ratio: 1.25
+  cooling_ratio: 0.80
+  momentum_min_companies: 15
+  rfs_min_batches_since: 3
+  rfs_thin_max_matches: 5
+
+models:
+  yc_gap_map:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

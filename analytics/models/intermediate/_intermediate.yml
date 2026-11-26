@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: int_companies_enriched
+    description: Companies with cluster, cluster name, outcome flags and cohort age. The base for every mart.
+    columns:
+      - name: slug
+        data_tests: [unique, not_null]
+      - name: cluster_id
+        description: HDBSCAN cluster, -1 for noise.
+        data_tests: [not_null]
+      - name: cluster_name
+        description: Cluster name. Null only for noise points.
+        data_tests:
+          - not_null:
+              config:
+                where: "not is_noise"
+      - name: is_active
+        description: Status is Active.
+      - name: is_dead
+        description: Status is Inactive (the company shut down).
+      - name: is_acquired
+        description: Status is Acquired.
+      - name: is_public
+        description: Status is Public.
+      - name: cohort_age_years
+        description: Years between the batch and the data date.
+        data_tests:
+          - between:
+              arguments: {min_value: -1, max_value: 25}
+      - name: is_mature_cohort
+        description: Cohort is at least mature_cohort_years old, so its failures have had time to show.
+
+  - name: int_cluster_year_counts
+    description: Companies per cluster per batch year with that year's total, one row per cluster and year including zero years.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["cluster_id", "batch_year"]
+    columns:
+      - name: share_of_year
+        description: Cluster companies divided by all companies in that batch year.
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}

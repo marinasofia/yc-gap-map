@@ -1,0 +1,8 @@
+# Local DuckDB file, no credentials. The database is rebuilt on every run and gitignored.
+yc_gap_map:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "../data/interim/analytics.duckdb"
+      threads: 4

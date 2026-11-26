@@ -1,0 +1,145 @@
+version: 2
+
+models:
+  - name: mart_cohort_survival
+    description: Outcome mix of each batch year today. Older cohorts show how a YC class ends up; young cohorts are mostly still Active.
+    columns:
+      - name: batch_year
+        data_tests: [unique, not_null]
+      - name: cohort_age_years
+        description: Years since the batch year.
+      - name: companies
+        description: Companies in the cohort.
+      - name: active_share
+        description: Share of the cohort still Active.
+        data_tests: &share
+          - not_null
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: acquired_share
+        description: Share of the cohort Acquired.
+        data_tests: *share
+      - name: public_share
+        description: Share of the cohort Public.
+        data_tests: *share
+      - name: inactive_share
+        description: Share of the cohort Inactive (shut down).
+        data_tests: *share
+
+  - name: mart_industry_outcomes
+    description: Failure, acquisition and exit rates per sector (sub industry, or top level industry when no sub industry is given). Rates count mature cohorts only.
+    columns:
+      - name: sector
+        data_tests: [unique, not_null]
+      - name: industry
+        description: Top level industry the sector belongs to.
+      - name: mature_companies
+        description: Companies in cohorts at least mature_cohort_years old, the denominator of every rate.
+      - name: failure_rate
+        description: Share of mature companies that are Inactive.
+        data_tests: &rate
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: acquisition_rate
+        description: Share of mature companies that were Acquired.
+        data_tests: *rate
+      - name: exit_rate
+        description: Share of mature companies Acquired or Public.
+        data_tests: *rate
+      - name: early_failure_rate
+        description: Share of companies 2 to 4 years past their batch that are already Inactive, a proxy for how fast a sector fails. Null under min_early_companies.
+        data_tests: *rate
+      - name: median_dead_batch_year
+        description: Median batch year of the sector's Inactive companies.
+      - name: funded_last_3_years
+        description: Companies in the last three batch years.
+      - name: is_ranked
+        description: True when the sector has at least min_sector_companies mature companies.
+      - name: failure_rank
+        description: Rank by failure rate among ranked sectors, 1 is highest.
+
+  - name: mart_cluster_outcomes
+    description: The same outcome rates per map cluster, plus the cluster's momentum trend.
+    columns:
+      - name: cluster_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cluster_labels')
+                field: cluster_id
+      - name: cluster_name
+        data_tests: [not_null]
+      - name: failure_rate
+        description: Share of mature companies that are Inactive.
+        data_tests: *rate
+      - name: acquisition_rate
+        description: Share of mature companies that were Acquired.
+        data_tests: *rate
+      - name: early_failure_rate
+        description: Share of companies 2 to 4 years past their batch already Inactive.
+        data_tests: *rate
+      - name: median_dead_batch_year
+        description: Median batch year of the cluster's Inactive companies.
+      - name: trend
+        description: Momentum trend from mart_cluster_momentum.
+        data_tests: &trend
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["rising", "steady", "cooling"]
+
+  - name: mart_cluster_momentum
+    description: Each cluster's share of the last momentum_years full batch years and its trend. Uses the same rules as 06_gaps.py, and a test checks they agree.
+    columns:
+      - name: cluster_id
+        data_tests: [unique, not_null]
+      - name: counts
+        description: Companies per year in the window, oldest first.
+      - name: shares
+        description: Share of each year's batch, oldest first.
+      - name: window_companies
+        description: Companies in the window. Under momentum_min_companies the trend is steady.
+      - name: share_ratio
+        description: Last year share divided by first year share.
+      - name: trend
+        description: rising, steady or cooling.
+        data_tests: *trend
+
+  - name: mart_rfs_coverage
+    description: For each Request for Startups topic, the number of companies with a matching description funded in or after the first batch that could answer it.
+    columns:
+      - name: rfs_id
+        data_tests: [unique, not_null]
+      - name: batches_since
+        description: Batches from first_batch_code to the latest batch.
+        data_tests: [not_null]
+      - name: matches_after
+        description: Matching companies funded in or after first_batch_code.
+        data_tests: [not_null]
+      - name: matches_before
+        description: Matching companies funded before the request (the topic was already being built).
+      - name: best_similarity_after
+        description: Highest similarity among matches after posting.
+      - name: is_too_new
+        description: Fewer than rfs_min_batches_since batches since posting, too early to judge.
+      - name: coverage
+        description: unanswered (0 matches), thin (1 to rfs_thin_max_matches), covered, or too new.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["unanswered", "thin", "covered", "too new"]
+
+  - name: mart_kpis
+    description: One row of headline numbers for the metrics page.
+    data_tests:
+      - row_count_equals:
+          arguments: {n: 1}
+    columns:
+      - name: companies
+        data_tests: [not_null]
+      - name: mature_failure_rate
+        description: Share of companies in mature cohorts that are Inactive.
+        data_tests: *rate
