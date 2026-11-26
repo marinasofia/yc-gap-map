@@ -26,7 +26,11 @@ def load(cfg):
     df = df.join(pd.read_parquet(interim / "clusters.parquet", columns=["cluster"]))
     vecs = np.load(interim / "embeddings.npy")
     stats = json.loads((interim / "cluster_stats.json").read_text(encoding="utf-8"))
-    names = {c: lab["name"] for c, lab in match_labels(cfg).items()}
+    labels = match_labels(cfg)
+    # Matched labels for dbt, keyed by the current cluster ids.
+    pd.DataFrame([{"cluster": c, "name": lab["name"], "description": lab["description"]} for c, lab in sorted(labels.items())],
+                 columns=["cluster", "name", "description"]).to_parquet(interim / "cluster_names.parquet", index=False)
+    names = {c: lab["name"] for c, lab in labels.items()}
     return df, vecs, stats, names
 
 
@@ -102,7 +106,7 @@ def unanswered(df, vecs, cfg, rc):
     texts = [f"{r['title']}. {r['description'][:600]}" for r in reqs]
     R = embed.embed_texts(texts, cfg)
     sims = R @ vecs.T
-    out = []
+    out, matches = [], []
     for k, r in enumerate(reqs):
         fb = clean.parse_batch(r["first_batch"])
         if fb is None:
@@ -113,6 +117,8 @@ def unanswered(df, vecs, cfg, rc):
         idx_after = np.where(after)[0]
         closest = idx_after[np.argsort(-s[idx_after])][: rc["closest_n"]]
         before = np.where(~after & (s >= rc["match_threshold"]))[0]
+        for i in np.where(s >= rc["match_threshold"])[0]:
+            matches.append({"rfs_id": r["id"], "slug": df["slug"].iat[i], "similarity": round(float(s[i]), 4)})
         since = int(df.loc[after, "batch_short"].nunique())
         out.append({
             "type": "rfs", "id": f"rfs-{r['id']}", "rfs_id": r["id"], "title": r["title"], "list": r["list"],
@@ -123,7 +129,7 @@ def unanswered(df, vecs, cfg, rc):
             "description": r["description"][:400],
         })
     out.sort(key=lambda g: (g["too_new"], -g["score"], -g["batches_since"]))
-    return out
+    return out, pd.DataFrame(matches, columns=["rfs_id", "slug", "similarity"])
 
 
 def momentum(df, stats, names, mc):
@@ -188,12 +194,14 @@ def main() -> None:
     df, vecs, stats, names = load(cfg)
     b = bridges(df, vecs, stats, names, gc["bridges"])
     g = graveyard(df, stats, names, gc["graveyard"])
-    u = unanswered(df, vecs, cfg, gc["rfs"])
+    u, rfs_matches = unanswered(df, vecs, cfg, gc["rfs"])
     m = momentum(df, stats, names, gc["momentum"])
     interim = path(cfg, "interim_dir")
     (interim / "gaps_computed.json").write_text(
         json.dumps({"bridges": b, "graveyard": g, "rfs": u, "momentum": list(m.values())}, ensure_ascii=False), encoding="utf-8")
     write_md(interim / "gap_candidates.md", b, g, u, m)
+    # Every company to RFS pair above the match threshold, before or after posting, for dbt.
+    rfs_matches.to_parquet(interim / "rfs_matches.parquet", index=False)
     trends = pd.Series([v["trend"] for v in m.values()]).value_counts().to_dict()
     judged = [x for x in u if not x["too_new"]]
     log.info("%d bridges, %d graveyard clusters, %d RFS judged (%d with no match, %d too new), momentum %s",
