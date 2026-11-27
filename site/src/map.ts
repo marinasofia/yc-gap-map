@@ -12,16 +12,21 @@ export interface MapState {
   hiddenStatus: Set<number>;
   /** Era indexes hidden by the legend filter. */
   hiddenEra: Set<number>;
-  /** Clusters to show. Empty means all. */
-  clusters: Set<number>;
+  /** Batch years to show, picked in the cohort chart. Empty means all. */
+  years: Set<number>;
+  /** Sector index to show, picked in the sector table. Null means all. */
+  sector: number | null;
   selectedGap: Gap | null;
+  /** Cluster in the spotlight: its spokes stay drawn and other companies fade. */
+  selectedCluster: number | null;
+  selectedCompany: number | null;
 }
 
 export interface MapHandlers {
   onHoverCompany(i: number | null, clientX: number, clientY: number): void;
   onHoverGap(gap: Gap | null, clientX: number, clientY: number): void;
   onHoverCluster(id: number | null): void;
-  onClickCompany(i: number, pointerType: string, clientX: number, clientY: number): void;
+  onClickCompany(i: number): void;
   onClickGap(gap: Gap): void;
   onClickCluster(id: number): void;
   onClickEmpty(): void;
@@ -94,6 +99,8 @@ export class GapMap {
   private frame = 0;
   private anim = 0;
   private hits: Hit[] = [];
+  /** Companies passing the filters per cluster, counted on each draw. Empty clusters lose their label. */
+  private shownPerCluster = new Map<number, number>();
   private bridgeHits: { gap: Gap; x: number; y: number; r: number }[] = [];
 
   constructor(
@@ -128,6 +135,7 @@ export class GapMap {
     Object.assign(this.state, next);
     if (modeChanged) this.recolor();
     if ("selectedGap" in next) this.highlight = new Set(this.state.selectedGap?.nearest ?? []);
+    if ("selectedCluster" in next) this.startSpokes();
     this.requestDraw();
   }
 
@@ -145,6 +153,13 @@ export class GapMap {
     if (id === this.externalCluster) return;
     this.externalCluster = id;
     this.startSpokes();
+  }
+
+  /** Ring one company from outside the canvas, for example a hovered list row. */
+  previewCompany(i: number | null): void {
+    if (i === this.hoverCompany) return;
+    this.hoverCompany = i;
+    this.requestDraw();
   }
 
   /** Where a cluster's center is on screen, or null if it is off screen. */
@@ -294,11 +309,16 @@ export class GapMap {
     }
   }
 
-  /** A company passes every legend filter. */
-  passes(i: number): boolean {
+  /** A company passes every filter except the batch year one (the cohort chart uses this). */
+  passesExceptYears(i: number): boolean {
     const c = this.data.companies;
     const s = this.state;
-    return !s.hiddenStatus.has(c.status[i]) && !s.hiddenEra.has(this.data.era[i]) && (s.clusters.size === 0 || s.clusters.has(c.cluster[i]));
+    return !s.hiddenStatus.has(c.status[i]) && !s.hiddenEra.has(this.data.era[i]) && (s.sector === null || c.sector[i] === s.sector);
+  }
+
+  /** A company passes every filter. */
+  passes(i: number): boolean {
+    return this.passesExceptYears(i) && (this.state.years.size === 0 || this.state.years.has(this.data.year[i]));
   }
 
   private colorOf(i: number): string {
@@ -309,12 +329,11 @@ export class GapMap {
     return this.colors[i];
   }
 
-  /** The cluster whose spokes are drawn: hover on the map wins, then the list, then a single focused cluster. */
+  /** The cluster whose spokes are drawn: hover on the map wins, then a hovered list row, then the selection. */
   private activeCluster(): number | null {
     if (this.hoverCluster !== null) return this.hoverCluster;
     if (this.externalCluster !== null) return this.externalCluster;
-    if (this.state.clusters.size === 1) return [...this.state.clusters][0];
-    return null;
+    return this.state.selectedCluster;
   }
 
   private startSpokes(): void {
@@ -350,8 +369,10 @@ export class GapMap {
     // Batch dots by color: one path per color is much faster than one per dot.
     const back = new Map<string, number[]>();
     const front = new Map<string, number[]>();
+    this.shownPerCluster.clear();
     for (let i = 0; i < c.x.length; i++) {
       if (!this.passes(i)) continue;
+      this.shownPerCluster.set(c.cluster[i], (this.shownPerCluster.get(c.cluster[i]) ?? 0) + 1);
       const px = this.sx(c.x[i]), py = this.sy(c.y[i]);
       if (px < -pad || py < -pad || px > w + pad || py > h + pad) continue;
       const target = active !== null && c.cluster[i] === active ? front : back;
@@ -380,8 +401,8 @@ export class GapMap {
       ctx.stroke();
     }
 
-    if (this.hoverCompany !== null && this.passes(this.hoverCompany)) {
-      const i = this.hoverCompany;
+    for (const i of [this.state.selectedCompany, this.hoverCompany]) {
+      if (i === null || !this.passes(i)) continue;
       ctx.beginPath();
       ctx.arc(this.sx(c.x[i]), this.sy(c.y[i]), r + 3, 0, Math.PI * 2);
       ctx.lineWidth = 2;
@@ -558,7 +579,7 @@ export class GapMap {
     const x0 = align === "left" ? x : align === "right" ? x - pw : x - pw / 2;
     const box = { x0, y0: y - ph / 2, x1: x0 + pw, y1: y + ph / 2 };
     // Only draw labels that fit fully on screen.
-    if (box.x0 < 4 || box.x1 > this.w - 4 || box.y0 < 4 || box.y1 > this.h - 4) return null;
+    if (!this.inView(box, 4)) return null;
     if (!on && overlaps(placed, box)) return null;
     placed.push(box);
     const edge = type === "graveyard" ? "#5c5c61" : ACCENT;
@@ -580,12 +601,18 @@ export class GapMap {
     return box;
   }
 
+  /** A label box lies fully inside the area not covered by the bars and the inspector. */
+  private inView(b: Box, pad: number): boolean {
+    const top = Math.max(0, this.insets.top - 8);
+    return b.x0 >= pad && b.x1 <= this.w - this.insets.right + 8 - pad && b.y0 >= top + pad && b.y1 <= this.h - pad;
+  }
+
   /** Quiet grey text with a white halo, skipped if it would overlap. */
   private text(text: string, x: number, y: number, placed: Box[]): Box | null {
     const { ctx } = this;
     const tw = ctx.measureText(text).width;
     const box = { x0: x - tw / 2 - 3, y0: y - 8, x1: x + tw / 2 + 3, y1: y + 8 };
-    if (box.x0 < 2 || box.x1 > this.w - 2 || box.y0 < 2 || box.y1 > this.h - 2) return null;
+    if (!this.inView(box, 2)) return null;
     if (overlaps(placed, box)) return null;
     placed.push(box);
     ctx.textAlign = "center";
@@ -629,8 +656,7 @@ export class GapMap {
     let shown = 0;
     for (const cl of this.data.clustersBySize) {
       if (shown >= limit) break;
-      if (cl.id === active) continue;
-      if (this.state.clusters.size && !this.state.clusters.has(cl.id)) continue;
+      if (cl.id === active || !this.shownPerCluster.get(cl.id)) continue;
       const box = this.text(cl.name, this.sx(cl.x), this.sy(cl.y), placed);
       if (box) {
         shown++;
@@ -760,10 +786,7 @@ export class GapMap {
   private click(e: PointerEvent): void {
     const hit = this.hitTest(e.offsetX, e.offsetY);
     if (hit.gap) this.handlers.onClickGap(hit.gap);
-    else if (hit.company !== undefined) {
-      this.setHover(hit.company, null, hit.cluster ?? null);
-      this.handlers.onClickCompany(hit.company, e.pointerType, e.clientX, e.clientY);
-    } else if (hit.cluster !== undefined) this.handlers.onClickCluster(hit.cluster);
+    else if (hit.company !== undefined) this.handlers.onClickCompany(hit.company); else if (hit.cluster !== undefined) this.handlers.onClickCluster(hit.cluster);
     else this.handlers.onClickEmpty();
   }
 }

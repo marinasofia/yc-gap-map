@@ -1,6 +1,7 @@
 // Types and loading for the JSON written by pipeline/08_build_site_data.py and 07_analytics.py.
 
 import { eraOf } from "./colors";
+import type { Dying, Trend } from "./metrics-data";
 
 export interface Companies {
   statuses: string[];
@@ -15,6 +16,8 @@ export interface Companies {
   cluster: number[];
   status: number[];
   batch: number[];
+  sectors: string[];
+  sector: number[];
 }
 
 export interface Cluster {
@@ -81,6 +84,7 @@ export interface Data {
   /** Largest first, for label priority. */
   clustersBySize: Cluster[];
   outcomes: Map<number, ClusterOutcome>;
+  metrics: MetricsSlice;
   gaps: Gap[];
   meta: Meta;
   asOfYear: number;
@@ -101,9 +105,13 @@ async function getJSON<T>(name: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-interface MetricsSlice {
-  kpis: { as_of_year: number; mature_cohort_years: number };
+export interface MetricsSlice {
+  kpis: { as_of_year: number; mature_cohort_years: number; mature_failure_rate: number };
+  dbt: { models: number; tests: number };
   clusters: ClusterOutcome[];
+  dying_sectors: Dying[];
+  rising: Trend[];
+  cooling: Trend[];
 }
 
 export async function loadData(): Promise<Data> {
@@ -123,6 +131,7 @@ export async function loadData(): Promise<Data> {
     clusterById: new Map(clusters.map((c) => [c.id, c])),
     clustersBySize: [...clusters].sort((a, b) => b.size - a.size),
     outcomes: new Map(metrics.clusters.map((o) => [o.cluster, o])),
+    metrics,
     asOfYear: metrics.kpis.as_of_year,
     matureCohortYears: metrics.kpis.mature_cohort_years,
     era: Int8Array.from(year, eraOf),

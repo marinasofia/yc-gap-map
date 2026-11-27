@@ -8,55 +8,54 @@
     <title>YC Gap Map</title>
   </head>
   <body>
-    <canvas id="map" aria-label="Map of Y Combinator companies"></canvas>
+    <canvas id="map" aria-label="Map of Y Combinator companies. Use the search box or the inspector to explore."></canvas>
 
-    <header class="card" id="controls">
-      <div class="card-head">
-        <div>
-          <h1>YC Gap Map</h1>
-          <nav class="pages" aria-label="Pages"><a href="./" aria-current="page">Map</a><a href="./metrics.html">Metrics</a></nav>
-        </div>
-        <button type="button" class="toggle-body" id="controls-toggle" aria-expanded="true" aria-controls="controls-body">Filters</button>
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <span class="brand-name">YC Gap Map</span>
+        <nav class="pages" aria-label="Pages"><a href="./" aria-current="page">Map</a><a href="./metrics.html">Metrics</a></nav>
       </div>
-      <p class="sub" id="subtitle" aria-live="polite">Loading companies...</p>
-
-      <div id="controls-body">
-        <section class="howto" id="howto" aria-label="How to read this map" hidden>
-          <p class="howto-title">How to read this map</p>
-          <ul>
-            <li><span class="ico ico-dot" aria-hidden="true"></span>Each dot is a YC company. Dots close together do similar things.</li>
-            <li><span class="ico ico-spoke" aria-hidden="true"></span>Hover or tap a group to see what it is and how its companies did. Click its name to focus on it.</li>
-            <li><span class="ico ico-pill" aria-hidden="true"></span>Tags with a colored edge are opportunities. Click one to read the idea.</li>
-          </ul>
-          <button type="button" class="link-btn" id="howto-close">Got it</button>
-        </section>
-
-        <div class="group">
-          <span class="label" id="color-label">Color and filter by</span>
-          <div class="seg" id="color-mode" role="group" aria-labelledby="color-label">
-            <button type="button" data-mode="status" aria-pressed="true">Status</button>
-            <button type="button" data-mode="year" aria-pressed="false">Batch year</button>
-            <button type="button" data-mode="cluster" aria-pressed="false">Cluster</button>
-          </div>
-          <p class="hint" id="legend-hint">Click a value to hide or show it. Counts follow the other filters.</p>
-          <input type="search" id="cluster-search" class="search" placeholder="Find a cluster" aria-label="Find a cluster" hidden />
-          <div id="legend" class="legend-list" role="group" aria-label="Filter values"></div>
-          <div class="filter-bar" id="filter-bar" hidden>
-            <span id="filter-summary"></span>
-            <button type="button" class="link-btn" id="reset-filters">Reset filters</button>
+      <div class="search-wrap">
+        <input type="search" id="search" class="search" placeholder="Search companies, clusters, ideas" aria-label="Search companies, clusters and ideas"
+          role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" autocomplete="off" />
+        <kbd class="kbd" aria-hidden="true">/</kbd>
+        <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+      </div>
+      <div class="bar-tools">
+        <div class="seg" id="color-mode" role="group" aria-label="Color by">
+          <button type="button" data-mode="status" aria-pressed="true">Status</button>
+          <button type="button" data-mode="year" aria-pressed="false">Year</button>
+          <button type="button" data-mode="cluster" aria-pressed="false">Cluster</button>
+        </div>
+        <div class="pop-wrap">
+          <button type="button" class="tool" id="layers-btn" aria-expanded="false" aria-controls="layers-pop">Layers</button>
+          <div class="popover" id="layers-pop" hidden>
+            <p class="pop-title">Opportunities on the map</p>
+            <label class="toggle"><input type="checkbox" id="layer-bridge" checked /><span class="swatch bridge"></span><span><strong>Empty space</strong><small>Gaps between two related markets with few companies.</small></span></label>
+            <label class="toggle"><input type="checkbox" id="layer-graveyard" checked /><span class="swatch graveyard"></span><span><strong>Graveyard</strong><small>Markets where many YC companies died before 2020.</small></span></label>
+            <label class="toggle"><input type="checkbox" id="layer-rfs" checked /><span class="swatch rfs"></span><span><strong>Unanswered requests</strong><small>Ideas YC asked for that few or no companies took on.</small></span></label>
           </div>
         </div>
-
-        <div class="group">
-          <span class="label">Opportunities</span>
-          <label class="toggle"><input type="checkbox" id="layer-bridge" checked /><span class="swatch bridge"></span><span><strong>Empty space</strong><small>Gaps between two related markets with few companies.</small></span></label>
-          <label class="toggle"><input type="checkbox" id="layer-graveyard" checked /><span class="swatch graveyard"></span><span><strong>Graveyard</strong><small>Markets where many YC companies died before 2020.</small></span></label>
-          <label class="toggle"><input type="checkbox" id="layer-rfs" checked /><span class="swatch rfs"></span><span><strong>Unanswered requests</strong><small>Ideas YC asked for that few or no companies took on.</small></span></label>
+        <div class="pop-wrap">
+          <button type="button" class="tool round" id="help-btn" aria-expanded="false" aria-controls="help-pop" aria-label="How to read this map">?</button>
+          <div class="popover" id="help-pop" hidden>
+            <p class="pop-title">How to read this map</p>
+            <ul class="howto">
+              <li><span class="ico ico-dot" aria-hidden="true"></span>Each dot is a YC company. Dots close together do similar things.</li>
+              <li><span class="ico ico-spoke" aria-hidden="true"></span>Hover a group to see its members. Click it for its numbers.</li>
+              <li><span class="ico ico-pill" aria-hidden="true"></span>Tags with a colored edge are opportunities. Click one for the idea.</li>
+              <li><span class="ico ico-bar" aria-hidden="true"></span>Click a bar or a row in the panel to filter the map.</li>
+            </ul>
+            <button type="button" class="link-btn" id="help-close">Got it</button>
+          </div>
         </div>
       </div>
     </header>
 
-    <aside class="cluster-card" id="cluster-card" aria-live="polite" hidden></aside>
+    <div class="legend-bar" id="legend-bar" role="group" aria-label="Color legend and filters">
+      <div class="legend-chips" id="legend"></div>
+      <div class="active-filters" id="active-filters"></div>
+    </div>
 
     <div class="zoom" role="group" aria-label="Zoom">
       <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
@@ -64,23 +63,12 @@
       <button type="button" id="zoom-reset" aria-label="Reset view" title="Reset view (0)">&#8634;</button>
     </div>
 
-    <div id="tooltip" class="tooltip" role="status" hidden></div>
-
-    <aside id="panel" class="panel" aria-hidden="true">
-      <button type="button" class="close" id="panel-close" aria-label="Close">&times;</button>
-      <p class="kind" id="panel-kind"></p>
-      <h2 id="panel-title"></h2>
-      <p class="pitch" id="panel-pitch"></p>
-      <h3>Why now</h3>
-      <p id="panel-why"></p>
-      <h3>The numbers</h3>
-      <ul class="numbers" id="panel-numbers"></ul>
-      <h3>Nearest existing companies</h3>
-      <ul class="nearest" id="panel-nearest"></ul>
-      <button type="button" class="copy" id="panel-copy">Copy idea</button>
-      <p class="fine">The pitch and why now are machine drafted from the data. Treat them as starting points, not checked facts.</p>
+    <aside class="inspector" id="inspector" aria-label="Details">
+      <button type="button" class="sheet-handle" id="sheet-handle" aria-label="Expand or collapse the panel" aria-expanded="true"></button>
+      <div class="insp-body" id="insp-body"></div>
     </aside>
 
+    <div id="tooltip" class="tooltip" role="status" hidden></div>
     <footer class="credit" id="credit"></footer>
 
     <script type="module" src="/src/main.ts"></script>
