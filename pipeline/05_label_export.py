@@ -1,6 +1,7 @@
 """Write cluster samples to a Markdown file used to name each cluster.
 
-Labels are written by hand into data/labels/clusters.json. Each label stores the slugs
+Names are drafted with a language model from these samples, reviewed, and stored in
+data/labels/clusters.json, where 08_build_site_data.py validates them. Each label stores the slugs
 of its cluster's central companies, so later runs can match labels to new cluster ids.
 """
 

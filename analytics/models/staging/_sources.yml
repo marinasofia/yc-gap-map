@@ -20,7 +20,7 @@ sources:
         meta:
           external_location: "read_parquet('../data/interim/cluster_names.parquet')"
       - name: rfs
-        description: YC Requests for Startups entered by hand (data/rfs.json).
+        description: YC Requests for Startups, collected from ycombinator.com/rfs and archived lists (data/rfs.json).
         meta:
           external_location: "read_json('../data/rfs.json')"
       - name: rfs_matches
