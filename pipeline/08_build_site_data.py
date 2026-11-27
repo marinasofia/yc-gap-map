@@ -83,7 +83,13 @@ def build_companies(df: pd.DataFrame, cfg: dict) -> dict:
     unknown = set(df["status"]) - set(STATUSES)
     if unknown:
         raise ValueError(f"unknown statuses {unknown}")
+    # Same rule as mart_industry_outcomes: the sub industry, else the top level industry.
+    sector = [str(v[1]) if len(v) > 1 else str(v[0]) if len(v) else "Unspecified" for v in df["industries"]]
+    sectors = sorted(set(sector))
+    sidx = {x: i for i, x in enumerate(sectors)}
     return {
+        "sectors": sectors,
+        "sector": [sidx[x] for x in sector],
         "statuses": STATUSES,
         "batches": batches,
         "batch_dates": [df.loc[df["batch_short"] == b, "batch_date"].iat[0].strftime("%Y-%m") for b in batches],

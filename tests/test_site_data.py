@@ -6,7 +6,7 @@ from conftest import ROOT
 def test_companies_columns_align(site_data):
     c = site_data["companies"]
     n = len(c["name"])
-    for key in ("slug", "one_liner", "website", "x", "y", "cluster", "status", "batch"):
+    for key in ("slug", "one_liner", "website", "x", "y", "cluster", "status", "batch", "sector"):
         assert len(c[key]) == n, key
     assert max(c["status"]) < len(c["statuses"])
     assert max(c["batch"]) < len(c["batches"])
@@ -61,3 +61,9 @@ def test_metrics_cover_every_cluster(site_data):
     assert {r["cluster"] for r in rows} == ids
     for r in rows:
         assert r["failure_rate"] is None or 0 <= r["failure_rate"] <= 1
+
+
+def test_sector_names_match_dbt(site_data):
+    sectors = set(site_data["companies"]["sectors"])
+    for r in site_data["metrics"]["dying_sectors"]:
+        assert r["name"] in sectors, r["name"]
