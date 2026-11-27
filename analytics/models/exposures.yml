@@ -1,0 +1,30 @@
+version: 2
+
+exposures:
+  - name: gap_map
+    label: YC Gap Map (map page)
+    type: application
+    maturity: medium
+    description: The interactive map. Its cluster cards and filters read outcome rates for every cluster.
+    owner:
+      name: marinasofia
+    depends_on:
+      - ref('mart_cluster_outcomes')
+      - ref('mart_industry_outcomes')
+      - ref('mart_cluster_momentum')
+      - ref('mart_kpis')
+
+  - name: metrics_page
+    label: YC Gap Map (metrics page)
+    type: dashboard
+    maturity: medium
+    description: KPI tiles, cohort survival, rising and cooling sectors, the sectors that fail most, and RFS coverage.
+    owner:
+      name: marinasofia
+    depends_on:
+      - ref('mart_kpis')
+      - ref('mart_cohort_survival')
+      - ref('mart_cluster_momentum')
+      - ref('mart_industry_outcomes')
+      - ref('mart_cluster_outcomes')
+      - ref('mart_rfs_coverage')
