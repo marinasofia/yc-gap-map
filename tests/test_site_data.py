@@ -53,3 +53,11 @@ def test_momentum_on_map_matches_metrics(site_data):
         assert trend[r["cluster"]] == "rising"
     for r in site_data["metrics"]["cooling"]:
         assert trend[r["cluster"]] == "cooling"
+
+
+def test_metrics_cover_every_cluster(site_data):
+    ids = {k["id"] for k in site_data["clusters"]}
+    rows = site_data["metrics"]["clusters"]
+    assert {r["cluster"] for r in rows} == ids
+    for r in rows:
+        assert r["failure_rate"] is None or 0 <= r["failure_rate"] <= 1

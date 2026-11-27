@@ -95,6 +95,11 @@ def export(db: Path, dbt_counts: dict, cfg: dict) -> dict:
                 select cluster_id as cluster, cluster_name as name, mature_companies, failure_rate, early_failure_rate,
                        acquisition_rate, median_dead_batch_year, funded_last_3_years, trend
                 from mart_cluster_outcomes where is_ranked order by failure_rate desc limit 10"""),
+            # Every cluster, for the map's cluster card. Rates use mature cohorts only.
+            "clusters": rows(con, """
+                select cluster_id as cluster, mature_companies, failure_rate, acquisition_rate, exit_rate,
+                       early_failure_rate, median_dead_batch_year, funded_last_3_years, trend, failure_rank, is_ranked
+                from mart_cluster_outcomes order by cluster_id"""),
             "rfs": {
                 "coverage": rows(con, "select coverage, count(*) as requests from mart_rfs_coverage group by 1 order by 2 desc"),
                 "unanswered": rows(con, """
