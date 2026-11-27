@@ -11,29 +11,58 @@
     <canvas id="map" aria-label="Map of Y Combinator companies"></canvas>
 
     <header class="card" id="controls">
-      <h1>YC Gap Map</h1>
-      <p class="sub" id="subtitle">Loading companies...</p>
-      <nav class="pages" aria-label="Pages"><a href="./" aria-current="page">Map</a><a href="./metrics.html">Metrics</a></nav>
+      <div class="card-head">
+        <div>
+          <h1>YC Gap Map</h1>
+          <nav class="pages" aria-label="Pages"><a href="./" aria-current="page">Map</a><a href="./metrics.html">Metrics</a></nav>
+        </div>
+        <button type="button" class="toggle-body" id="controls-toggle" aria-expanded="true" aria-controls="controls-body">Filters</button>
+      </div>
+      <p class="sub" id="subtitle" aria-live="polite">Loading companies...</p>
 
-      <div class="group" role="radiogroup" aria-label="Color by">
-        <span class="label">Color</span>
-        <div class="seg" id="color-mode">
-          <button type="button" data-mode="cluster" aria-pressed="true">Cluster</button>
-          <button type="button" data-mode="status" aria-pressed="false">Status</button>
-          <button type="button" data-mode="year" aria-pressed="false">Batch year</button>
+      <div id="controls-body">
+        <section class="howto" id="howto" aria-label="How to read this map" hidden>
+          <p class="howto-title">How to read this map</p>
+          <ul>
+            <li><span class="ico ico-dot" aria-hidden="true"></span>Each dot is a YC company. Dots close together do similar things.</li>
+            <li><span class="ico ico-spoke" aria-hidden="true"></span>Hover or tap a group to see what it is and how its companies did. Click its name to focus on it.</li>
+            <li><span class="ico ico-pill" aria-hidden="true"></span>Tags with a colored edge are opportunities. Click one to read the idea.</li>
+          </ul>
+          <button type="button" class="link-btn" id="howto-close">Got it</button>
+        </section>
+
+        <div class="group">
+          <span class="label" id="color-label">Color and filter by</span>
+          <div class="seg" id="color-mode" role="group" aria-labelledby="color-label">
+            <button type="button" data-mode="status" aria-pressed="true">Status</button>
+            <button type="button" data-mode="year" aria-pressed="false">Batch year</button>
+            <button type="button" data-mode="cluster" aria-pressed="false">Cluster</button>
+          </div>
+          <p class="hint" id="legend-hint">Click a value to hide or show it. Counts follow the other filters.</p>
+          <input type="search" id="cluster-search" class="search" placeholder="Find a cluster" aria-label="Find a cluster" hidden />
+          <div id="legend" class="legend-list" role="group" aria-label="Filter values"></div>
+          <div class="filter-bar" id="filter-bar" hidden>
+            <span id="filter-summary"></span>
+            <button type="button" class="link-btn" id="reset-filters">Reset filters</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <span class="label">Opportunities</span>
+          <label class="toggle"><input type="checkbox" id="layer-bridge" checked /><span class="swatch bridge"></span><span><strong>Empty space</strong><small>Gaps between two related markets with few companies.</small></span></label>
+          <label class="toggle"><input type="checkbox" id="layer-graveyard" checked /><span class="swatch graveyard"></span><span><strong>Graveyard</strong><small>Markets where many YC companies died before 2020.</small></span></label>
+          <label class="toggle"><input type="checkbox" id="layer-rfs" checked /><span class="swatch rfs"></span><span><strong>Unanswered requests</strong><small>Ideas YC asked for that few or no companies took on.</small></span></label>
         </div>
       </div>
-
-      <div class="group">
-        <span class="label">Gaps</span>
-        <label class="toggle"><input type="checkbox" id="layer-bridge" checked /><span class="swatch bridge"></span>Empty space</label>
-        <label class="toggle"><input type="checkbox" id="layer-graveyard" checked /><span class="swatch graveyard"></span>Graveyard</label>
-        <label class="toggle"><input type="checkbox" id="layer-rfs" checked /><span class="swatch rfs"></span>Unanswered requests</label>
-        <label class="toggle sub-toggle"><input type="checkbox" id="only-dead" />Only dead companies</label>
-      </div>
-
-      <div id="legend" class="legend" hidden></div>
     </header>
+
+    <aside class="cluster-card" id="cluster-card" aria-live="polite" hidden></aside>
+
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+      <button type="button" id="zoom-reset" aria-label="Reset view" title="Reset view (0)">&#8634;</button>
+    </div>
 
     <div id="tooltip" class="tooltip" role="status" hidden></div>
 

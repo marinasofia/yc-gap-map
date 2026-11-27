@@ -1,4 +1,6 @@
-// Types and loading for the JSON written by pipeline/07_build_site_data.py.
+// Types and loading for the JSON written by pipeline/08_build_site_data.py and 07_analytics.py.
+
+import { eraOf } from "./colors";
 
 export interface Companies {
   statuses: string[];
@@ -43,7 +45,7 @@ export interface Gap {
   y: number;
   numbers: Record<string, number>;
   nearest: number[];
-  rfs?: { title: string; list: string; posted: string; source: string };
+  rfs?: { title: string; list: string; posted: string | null; source: string };
 }
 
 export interface Meta {
@@ -57,13 +59,38 @@ export interface Meta {
   sources: Record<string, string>;
 }
 
+/** Outcome rates per cluster from the dbt mart mart_cluster_outcomes (mature cohorts only). */
+export interface ClusterOutcome {
+  cluster: number;
+  mature_companies: number;
+  failure_rate: number | null;
+  acquisition_rate: number | null;
+  exit_rate: number | null;
+  early_failure_rate: number | null;
+  median_dead_batch_year: number | null;
+  funded_last_3_years: number;
+  trend: "rising" | "steady" | "cooling";
+  failure_rank: number;
+  is_ranked: boolean;
+}
+
 export interface Data {
   companies: Companies;
   clusters: Cluster[];
+  clusterById: Map<number, Cluster>;
+  /** Largest first, for label priority. */
+  clustersBySize: Cluster[];
+  outcomes: Map<number, ClusterOutcome>;
   gaps: Gap[];
   meta: Meta;
+  asOfYear: number;
+  matureCohortYears: number;
   /** Batch year per company, derived from batch_dates. */
   year: Int16Array;
+  /** Era index per company (see ERAS in colors.ts). */
+  era: Int8Array;
+  firstYear: number;
+  lastYear: number;
   /** Status index of "Inactive". */
   inactive: number;
 }
@@ -74,16 +101,34 @@ async function getJSON<T>(name: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+interface MetricsSlice {
+  kpis: { as_of_year: number; mature_cohort_years: number };
+  clusters: ClusterOutcome[];
+}
+
 export async function loadData(): Promise<Data> {
-  const [companies, clusters, gaps, meta] = await Promise.all([
+  const [companies, clusters, gaps, meta, metrics] = await Promise.all([
     getJSON<Companies>("companies.json"),
     getJSON<Cluster[]>("clusters.json"),
     getJSON<Gap[]>("gaps.json"),
     getJSON<Meta>("meta.json"),
+    getJSON<MetricsSlice>("metrics.json"),
   ]);
   const batchYear = companies.batch_dates.map((d) => Number(d.slice(0, 4)));
   const year = Int16Array.from(companies.batch, (b) => batchYear[b]);
-  return { companies, clusters, gaps, meta, year, inactive: companies.statuses.indexOf("Inactive") };
+  let firstYear = Infinity, lastYear = -Infinity;
+  for (const y of year) { firstYear = Math.min(firstYear, y); lastYear = Math.max(lastYear, y); }
+  return {
+    companies, clusters, gaps, meta, year,
+    clusterById: new Map(clusters.map((c) => [c.id, c])),
+    clustersBySize: [...clusters].sort((a, b) => b.size - a.size),
+    outcomes: new Map(metrics.clusters.map((o) => [o.cluster, o])),
+    asOfYear: metrics.kpis.as_of_year,
+    matureCohortYears: metrics.kpis.mature_cohort_years,
+    era: Int8Array.from(year, eraOf),
+    firstYear, lastYear,
+    inactive: companies.statuses.indexOf("Inactive"),
+  };
 }
 
 export function profileUrl(slug: string): string {

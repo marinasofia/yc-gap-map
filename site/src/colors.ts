@@ -19,17 +19,20 @@ export function clusterColor(id: number): string {
   return `hsl(${hue.toFixed(1)} 42% ${light}%)`;
 }
 
-const YEAR_STOPS: [number, number, number][] = [
-  [214, 230, 222],
-  [94, 160, 178],
-  [38, 70, 132],
+/** Batch eras for the year color mode and filter. Colors step one blue ramp, light (old) to dark (new). */
+export const ERAS: { label: string; from: number; to: number; color: string }[] = [
+  { label: "2005 to 2009", from: 2005, to: 2009, color: "#84b9f3" },
+  { label: "2010 to 2014", from: 2010, to: 2014, color: "#519ced" },
+  { label: "2015 to 2019", from: 2015, to: 2019, color: "#257de0" },
+  { label: "2020 to 2022", from: 2020, to: 2022, color: "#1b64be" },
+  { label: "2023 and later", from: 2023, to: 9999, color: "#0e3d7e" },
 ];
 
-/** t in [0, 1] from oldest to newest batch. */
-export function yearColor(t: number): string {
-  const s = Math.min(1, Math.max(0, t)) * (YEAR_STOPS.length - 1);
-  const i = Math.min(YEAR_STOPS.length - 2, Math.floor(s));
-  const f = s - i;
-  const c = YEAR_STOPS[i].map((v, k) => Math.round(v + (YEAR_STOPS[i + 1][k] - v) * f));
-  return `rgb(${c[0]} ${c[1]} ${c[2]})`;
+export function eraOf(year: number): number {
+  const k = ERAS.findIndex((e) => year >= e.from && year <= e.to);
+  return k < 0 ? 0 : k;
+}
+
+export function eraColor(era: number): string {
+  return ERAS[era]?.color ?? DEAD;
 }
