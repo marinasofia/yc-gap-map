@@ -112,6 +112,20 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(out, index=False)
     log.info("saved %d companies to %s", len(df), out.relative_to(out.parents[2]))
+    write_status_snapshot(df, src.stem.split("_")[-1], cfg, log)
+
+
+def write_status_snapshot(df: pd.DataFrame, data_date: str, cfg: dict, log) -> None:
+    """Keep a small, committed record of every company's status on the data date.
+
+    The source only has a company's current status, with no dates. One snapshot per run,
+    kept in git, builds the status history that survival analysis needs.
+    """
+    snap = df[["slug", "batch_short", "status"]].sort_values("slug")
+    out = path(cfg, "snapshots_dir") / f"statuses_{data_date}.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    snap.to_csv(out, index=False, lineterminator="\n")
+    log.info("saved status snapshot %s (%d rows)", out.name, len(snap))
 
 
 if __name__ == "__main__":

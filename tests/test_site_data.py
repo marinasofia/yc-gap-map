@@ -67,3 +67,16 @@ def test_sector_names_match_dbt(site_data):
     sectors = set(site_data["companies"]["sectors"])
     for r in site_data["metrics"]["dying_sectors"]:
         assert r["name"] in sectors, r["name"]
+
+
+def test_status_snapshot_matches_site(site_data):
+    import csv
+
+    snaps = sorted((ROOT / "data" / "snapshots").glob("statuses_*.csv"))
+    assert snaps, "no status snapshot committed"
+    latest = snaps[-1]
+    assert latest.stem.split("_")[-1] == site_data["meta"]["data_date"]
+    with latest.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == site_data["meta"]["companies"]
+    assert {r["status"] for r in rows} <= {"Active", "Acquired", "Public", "Inactive"}

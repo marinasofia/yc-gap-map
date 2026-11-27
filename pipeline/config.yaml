@@ -4,6 +4,7 @@ paths:
   raw_dir: data/raw
   interim_dir: data/interim
   labels_dir: data/labels
+  snapshots_dir: data/snapshots
   rfs: data/rfs.json
   site_data_dir: site/public/data
 
