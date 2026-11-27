@@ -41,7 +41,7 @@ def load_cache(file) -> dict[str, np.ndarray]:
     if not file.exists():
         return {}
     z = np.load(file, allow_pickle=False)
-    return dict(zip(z["keys"].tolist(), z["vectors"]))
+    return dict(zip(z["keys"].tolist(), z["vectors"], strict=True))
 
 
 def embed_texts(texts: list[str], cfg: dict, log=None) -> np.ndarray:
@@ -51,7 +51,7 @@ def embed_texts(texts: list[str], cfg: dict, log=None) -> np.ndarray:
     cache_file = path(cfg, "interim_dir") / ec["cache_file"]
     cache = load_cache(cache_file)
     keys = [text_hash(model_name, t) for t in texts]
-    missing = sorted({k: t for k, t in zip(keys, texts) if k not in cache}.items())
+    missing = sorted({k: t for k, t in zip(keys, texts, strict=True) if k not in cache}.items())
     if log:
         log.info("%d texts, %d cached, %d to embed with %s", len(texts), len(texts) - len(missing), len(missing), model_name)
     if missing:
@@ -59,10 +59,13 @@ def embed_texts(texts: list[str], cfg: dict, log=None) -> np.ndarray:
 
         model = SentenceTransformer(str(ensure_model(cfg, log)), device="cpu")
         vecs = model.encode(
-            [t for _, t in missing], batch_size=ec["batch_size"], normalize_embeddings=True,
-            show_progress_bar=bool(log), convert_to_numpy=True,
+            [t for _, t in missing],
+            batch_size=ec["batch_size"],
+            normalize_embeddings=True,
+            show_progress_bar=bool(log),
+            convert_to_numpy=True,
         ).astype(np.float32)
-        cache.update({k: v for (k, _), v in zip(missing, vecs)})
+        cache.update({k: v for (k, _), v in zip(missing, vecs, strict=True)})
         cache_file.parent.mkdir(parents=True, exist_ok=True)
         np.savez(cache_file, keys=np.array(list(cache.keys())), vectors=np.stack(list(cache.values())))
     out = np.stack([cache[k] for k in keys]).astype(np.float32)

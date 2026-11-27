@@ -34,7 +34,7 @@ def test_safe_url(mod):
     assert site.safe_url("example.com") == "https://example.com"
     assert site.safe_url("http://a.io/x") == "http://a.io/x"
     assert site.safe_url("javascript:alert(1)") == ""
-    assert site.safe_url("https://a.io/\"><script>") == ""
+    assert site.safe_url('https://a.io/"><script>') == ""
     assert site.safe_url("") == ""
 
 
@@ -58,11 +58,15 @@ def test_check_labels_rejects_bad_shapes(mod):
 
 def test_committed_labels_are_valid(mod):
     import json
+
     from conftest import ROOT
+
     site = mod("08_build_site_data")
     labels = ROOT / "data" / "labels"
-    site.check_labels(json.loads((labels / "clusters.json").read_text(encoding="utf-8")),
-                      json.loads((labels / "gaps.json").read_text(encoding="utf-8")))
+    site.check_labels(
+        json.loads((labels / "clusters.json").read_text(encoding="utf-8")),
+        json.loads((labels / "gaps.json").read_text(encoding="utf-8")),
+    )
 
 
 def test_dbt_vars_follow_config(mod):

@@ -61,7 +61,7 @@ export interface Rfs {
 
 export interface Metrics {
   kpis: Kpis;
-  dbt: { models: number; tests: number; seconds: number };
+  dbt: { models: number; tests: number };
   cohorts: Cohort[];
   rising: Trend[];
   cooling: Trend[];

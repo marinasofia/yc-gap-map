@@ -43,7 +43,7 @@ def safe_url(u: str) -> str:
     if parts.scheme.lower() not in ("http", "https") or not parts.netloc or any(c in u for c in " \"'<>"):
         return ""
     try:
-        parts.port  # raises on junk such as "javascript:alert(1)" read as host:port
+        _ = parts.port  # raises on junk such as "javascript:alert(1)" read as host:port
     except ValueError:
         return ""
     if "." not in (parts.hostname or ""):
@@ -53,19 +53,29 @@ def safe_url(u: str) -> str:
 
 def check_labels(cluster_labels: list, gap_labels: list) -> None:
     """Labels are model written, so check their shape before they reach the site."""
+
     def text(v, n):
         return isinstance(v, str) and 0 < len(v) <= n and "\u2014" not in v and "\u2013" not in v
 
     for lab in cluster_labels:
-        ok = (isinstance(lab.get("cluster"), int) and text(lab.get("name"), 60) and text(lab.get("description"), 300)
-              and isinstance(lab.get("sample_slugs"), list) and all(isinstance(x, str) for x in lab["sample_slugs"]))
+        ok = (
+            isinstance(lab.get("cluster"), int)
+            and text(lab.get("name"), 60)
+            and text(lab.get("description"), 300)
+            and isinstance(lab.get("sample_slugs"), list)
+            and all(isinstance(x, str) for x in lab["sample_slugs"])
+        )
         if not ok:
             raise ValueError(f"bad cluster label: {lab}")
     for g in gap_labels:
         ok = g.get("type") in ("bridge", "graveyard", "rfs") and isinstance(g.get("keep"), bool) and isinstance(g.get("id"), str)
         if ok and g["keep"]:
-            ok = (text(g.get("title"), 80) and text(g.get("pitch"), 400) and text(g.get("why_now"), 300)
-                  and isinstance(g.get("nearest"), list))
+            ok = (
+                text(g.get("title"), 80)
+                and text(g.get("pitch"), 400)
+                and text(g.get("why_now"), 300)
+                and isinstance(g.get("nearest"), list)
+            )
         if not ok:
             raise ValueError(f"bad gap label: {g.get('id')}")
 
@@ -111,17 +121,26 @@ def build_clusters(stats: list, labels: dict, momentum: dict) -> list:
         c = s["cluster"]
         lab = labels.get(c, {})
         m = momentum.get(c, {})
-        out.append({
-            "id": c, "name": lab.get("name", f"Cluster {c}"), "description": lab.get("description", ""),
-            "x": s["x"], "y": s["y"], "size": s["size"], "status": s["status"],
-            "batch_first": s["batch_first"], "batch_last": s["batch_last"],
-            "trend": m.get("trend", "steady"), "trend_years": m.get("years", []), "trend_counts": m.get("counts", []),
-        })
+        out.append(
+            {
+                "id": c,
+                "name": lab.get("name", f"Cluster {c}"),
+                "description": lab.get("description", ""),
+                "x": s["x"],
+                "y": s["y"],
+                "size": s["size"],
+                "status": s["status"],
+                "batch_first": s["batch_first"],
+                "batch_last": s["batch_last"],
+                "trend": m.get("trend", "steady"),
+                "trend_years": m.get("years", []),
+                "trend_counts": m.get("counts", []),
+            }
+        )
     return out
 
 
-def build_gaps(labels_gaps: list, computed: dict, cluster_labels: dict, centers: dict, df: pd.DataFrame,
-               rfs: dict, log) -> list:
+def build_gaps(labels_gaps: list, computed: dict, cluster_labels: dict, centers: dict, df: pd.DataFrame, rfs: dict, log) -> list:
     """Attach live numbers and positions to each kept gap label.
 
     Bridge and graveyard labels are anchored by cluster names, so they survive renumbering.
@@ -153,18 +172,25 @@ def build_gaps(labels_gaps: list, computed: dict, cluster_labels: dict, centers:
                 lost.append(lab["id"])
                 continue
             near = companies(x["slug"] for x in b["nearest"])
-            base.update(clusters=b["clusters"], **mean_xy(near),
-                        numbers={"relatedness": b["relatedness"], "valley_ratio": b["valley_ratio"]},
-                        nearest=near[:5])
+            base.update(
+                clusters=b["clusters"],
+                **mean_xy(near),
+                numbers={"relatedness": b["relatedness"], "valley_ratio": b["valley_ratio"]},
+                nearest=near[:5],
+            )
         elif lab["type"] == "graveyard":
             c = by_name.get(lab["anchor"])
             g = graves.get(c)
             if g is None:
                 lost.append(lab["id"])
                 continue
-            base.update(clusters=[c], x=centers[c][0], y=centers[c][1],
-                        numbers={k: g[k] for k in ("size", "inactive", "inactive_share", "median_dead_year", "recent_companies")},
-                        nearest=companies(lab["nearest"]))
+            base.update(
+                clusters=[c],
+                x=centers[c][0],
+                y=centers[c][1],
+                numbers={k: g[k] for k in ("size", "inactive", "inactive_share", "median_dead_year", "recent_companies")},
+                nearest=companies(lab["nearest"]),
+            )
         else:
             g = reqs.get(lab["id"])
             if g is None:
@@ -172,10 +198,13 @@ def build_gaps(labels_gaps: list, computed: dict, cluster_labels: dict, centers:
                 continue
             r = rfs[g["rfs_id"]]
             near = companies(x["slug"] for x in g["closest"])
-            base.update(clusters=sorted({int(df.at[i, "cluster"]) for i in near} - {-1}), **mean_xy(near),
-                        numbers={k: g[k] for k in ("matches_after", "matches_before", "batches_since")},
-                        rfs={"title": r["title"], "list": r["list"], "posted": r["posted"], "source": r["source"]},
-                        nearest=near)
+            base.update(
+                clusters=sorted({int(df.at[i, "cluster"]) for i in near} - {-1}),
+                **mean_xy(near),
+                numbers={k: g[k] for k in ("matches_after", "matches_before", "batches_since")},
+                rfs={"title": r["title"], "list": r["list"], "posted": r["posted"], "source": r["source"]},
+                nearest=near,
+            )
         out.append(base)
     for gid in lost:
         log.warning("gap %s no longer qualifies on this data, so it is left off the map", gid)
@@ -203,14 +232,17 @@ def main() -> None:
     files = {
         "companies.json": build_companies(df, cfg),
         "clusters.json": build_clusters(stats, cluster_labels, momentum),
-        "gaps.json": build_gaps(labels_gaps, computed, cluster_labels, centers, df,
-                                {r["id"]: r for r in rfs_doc["requests"]}, log),
+        "gaps.json": build_gaps(
+            labels_gaps, computed, cluster_labels, centers, df, {r["id"]: r for r in rfs_doc["requests"]}, log
+        ),
     }
     raw = latest_raw(cfg)
     files["meta.json"] = {
         "built": date.today().isoformat(),
         "data_date": raw.stem.split("_")[-1],
-        "companies": len(df), "clusters": len(stats), "gaps": len(files["gaps.json"]),
+        "companies": len(df),
+        "clusters": len(stats),
+        "gaps": len(files["gaps.json"]),
         "rfs_requests": len(rfs_doc["requests"]),
         "embedding_model": f"{cfg['embed']['model']}@{cfg['embed']['revision'][:7]}",
         "sources": {

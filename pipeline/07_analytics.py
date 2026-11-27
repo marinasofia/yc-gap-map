@@ -28,8 +28,11 @@ def dbt_vars(cfg: dict) -> dict:
     data_date = latest_raw(cfg).stem.split("_")[-1]
     return {
         "as_of_year": int(data_date[:4]),
-        "momentum_years": mc["years"], "rising_ratio": mc["rising_ratio"], "cooling_ratio": mc["cooling_ratio"],
-        "momentum_min_companies": mc["min_companies"], "rfs_min_batches_since": rc["min_batches_since"],
+        "momentum_years": mc["years"],
+        "rising_ratio": mc["rising_ratio"],
+        "cooling_ratio": mc["cooling_ratio"],
+        "momentum_min_companies": mc["min_companies"],
+        "rfs_min_batches_since": rc["min_batches_since"],
     }
 
 
@@ -38,7 +41,7 @@ def dbt(args: list[str], log) -> None:
     cmd = [str(exe), *args, "--profiles-dir", ".", "--no-use-colors"]
     log.info("dbt %s", " ".join(args[:1]))
     res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True)
-    tail = [l for l in res.stdout.splitlines() if "Done." in l or "FAIL" in l or "ERROR" in l]
+    tail = [ln for ln in res.stdout.splitlines() if "Done." in ln or "FAIL" in ln or "ERROR" in ln]
     for line in tail:
         log.info("  %s", line.split("  ", 1)[-1].strip())
     if res.returncode != 0:
@@ -50,8 +53,7 @@ def counts(log) -> dict:
     """Models and tests that ran, from dbt's run_results.json."""
     results = json.loads((PROJECT / "target" / "run_results.json").read_text(encoding="utf-8"))["results"]
     kinds = [r["unique_id"].split(".")[0] for r in results]
-    out = {"models": kinds.count("model"), "tests": kinds.count("test"),
-           "seconds": round(sum(r["execution_time"] for r in results), 2)}
+    out = {"models": kinds.count("model"), "tests": kinds.count("test")}
     log.info("dbt ran %d models and %d tests", out["models"], out["tests"])
     return out
 
@@ -62,7 +64,7 @@ def rows(con, sql: str) -> list[dict]:
     out = []
     for r in cur.fetchall():
         d = {}
-        for c, v in zip(cols, r):
+        for c, v in zip(cols, r, strict=True):
             d[c] = round(v, 4) if isinstance(v, float) else v
         out.append(d)
     return out
@@ -75,38 +77,59 @@ def export(db: Path, dbt_counts: dict, cfg: dict) -> dict:
         return {
             "kpis": kpis,
             "dbt": dbt_counts,
-            "cohorts": rows(con, """
+            "cohorts": rows(
+                con,
+                """
                 select batch_year as year, companies, active_share as active, acquired_share as acquired,
                        public_share as public, inactive_share as inactive
-                from mart_cohort_survival order by batch_year"""),
-            "rising": rows(con, """
+                from mart_cohort_survival order by batch_year""",
+            ),
+            "rising": rows(
+                con,
+                """
                 select cluster_id as cluster, cluster_name as name, first_year, last_year, counts, share_ratio as ratio
                 from mart_cluster_momentum where trend = 'rising'
-                order by share_ratio desc nulls first, window_companies desc limit 10"""),
-            "cooling": rows(con, """
+                order by share_ratio desc nulls first, window_companies desc limit 10""",
+            ),
+            "cooling": rows(
+                con,
+                """
                 select cluster_id as cluster, cluster_name as name, first_year, last_year, counts, share_ratio as ratio
                 from mart_cluster_momentum where trend = 'cooling'
-                order by share_ratio asc limit 10"""),
-            "dying_sectors": rows(con, """
+                order by share_ratio asc limit 10""",
+            ),
+            "dying_sectors": rows(
+                con,
+                """
                 select sector as name, industry, mature_companies, failure_rate, early_failure_rate,
                        acquisition_rate, median_dead_batch_year, funded_last_3_years
-                from mart_industry_outcomes where is_ranked order by failure_rate desc limit 10"""),
-            "dying_clusters": rows(con, """
+                from mart_industry_outcomes where is_ranked order by failure_rate desc limit 10""",
+            ),
+            "dying_clusters": rows(
+                con,
+                """
                 select cluster_id as cluster, cluster_name as name, mature_companies, failure_rate, early_failure_rate,
                        acquisition_rate, median_dead_batch_year, funded_last_3_years, trend
-                from mart_cluster_outcomes where is_ranked order by failure_rate desc limit 10"""),
+                from mart_cluster_outcomes where is_ranked order by failure_rate desc limit 10""",
+            ),
             # Every cluster, for the map's cluster card. Rates use mature cohorts only.
-            "clusters": rows(con, """
+            "clusters": rows(
+                con,
+                """
                 select cluster_id as cluster, mature_companies, failure_rate, acquisition_rate, exit_rate,
                        early_failure_rate, median_dead_batch_year, funded_last_3_years, trend, failure_rank, is_ranked
-                from mart_cluster_outcomes order by cluster_id"""),
+                from mart_cluster_outcomes order by cluster_id""",
+            ),
             "rfs": {
                 "coverage": rows(con, "select coverage, count(*) as requests from mart_rfs_coverage group by 1 order by 2 desc"),
-                "unanswered": rows(con, """
+                "unanswered": rows(
+                    con,
+                    """
                     select rfs_id as id, rfs_title as title, rfs_list as list, first_batch_code as first_batch,
                            batches_since, matches_after
                     from mart_rfs_coverage where not is_too_new
-                    order by matches_after, batches_since desc limit 10"""),
+                    order by matches_after, batches_since desc limit 10""",
+                ),
             },
         }
     finally:
@@ -128,8 +151,13 @@ def main() -> None:
     metrics = export(path(cfg, "interim_dir") / "analytics.duckdb", dbt_counts, cfg)
     out = site / "metrics.json"
     out.write_text(json.dumps(metrics, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    log.info("wrote %s (%.1f KB) and dbt docs (%.2f MB) in %.1fs", out.name, out.stat().st_size / 1e3,
-             (docs_dir / "index.html").stat().st_size / 1e6, time.time() - start)
+    log.info(
+        "wrote %s (%.1f KB) and dbt docs (%.2f MB) in %.1fs",
+        out.name,
+        out.stat().st_size / 1e3,
+        (docs_dir / "index.html").stat().st_size / 1e6,
+        time.time() - start,
+    )
 
 
 if __name__ == "__main__":

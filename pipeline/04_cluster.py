@@ -33,18 +33,20 @@ def cluster_stats(df: pd.DataFrame, vecs: np.ndarray) -> list[dict]:
         centroid = vecs[core_idx].mean(axis=0)
         centroid /= np.linalg.norm(centroid)
         status = g["status"].value_counts().to_dict()
-        stats.append({
-            "cluster": int(cid),
-            "size": int(len(g)),
-            "core_size": int(len(core_idx)),
-            "centroid": [round(float(v), 6) for v in centroid],
-            "x": round(float(g["x"].median()), 4),
-            "y": round(float(g["y"].median()), 4),
-            "batch_first": g.loc[g["batch_sort"].idxmin(), "batch_short"],
-            "batch_last": g.loc[g["batch_sort"].idxmax(), "batch_short"],
-            "batch_year_median": float(g["batch_year"].median()),
-            "status": {k: int(v) for k, v in status.items()},
-        })
+        stats.append(
+            {
+                "cluster": int(cid),
+                "size": len(g),
+                "core_size": len(core_idx),
+                "centroid": [round(float(v), 6) for v in centroid],
+                "x": round(float(g["x"].median()), 4),
+                "y": round(float(g["y"].median()), 4),
+                "batch_first": g.loc[g["batch_sort"].idxmin(), "batch_short"],
+                "batch_last": g.loc[g["batch_sort"].idxmax(), "batch_short"],
+                "batch_year_median": float(g["batch_year"].median()),
+                "status": {k: int(v) for k, v in status.items()},
+            }
+        )
     return stats
 
 
@@ -53,7 +55,8 @@ def main() -> None:
     cfg = load_config()
     cc = cfg["cluster"]
     interim = path(cfg, "interim_dir")
-    df = pd.read_parquet(interim / "companies.parquet", columns=["id", "slug", "status", "batch_sort", "batch_short", "batch_year"])
+    cols = ["id", "slug", "status", "batch_sort", "batch_short", "batch_year"]
+    df = pd.read_parquet(interim / "companies.parquet", columns=cols)
     vecs = np.load(interim / "embeddings.npy")
     if len(vecs) != len(df):
         raise ValueError("embeddings.npy does not match companies.parquet. Rerun 03_embed.py.")
@@ -68,8 +71,12 @@ def main() -> None:
     df["x"], df["y"] = xy[:, 0], xy[:, 1]
     df["cluster"], df["core"] = labels, core_labels >= 0
     n_clusters = int(labels.max()) + 1
-    log.info("%d clusters; strict noise %.0f%%, after soft assign %.0f%%",
-             n_clusters, 100 * (core_labels < 0).mean(), 100 * (labels < 0).mean())
+    log.info(
+        "%d clusters; strict noise %.0f%%, after soft assign %.0f%%",
+        n_clusters,
+        100 * (core_labels < 0).mean(),
+        100 * (labels < 0).mean(),
+    )
 
     df[["id", "slug", "x", "y", "cluster", "core"]].to_parquet(interim / "clusters.parquet", index=False)
     np.save(interim / "cluster_space.npy", space.astype(np.float32))

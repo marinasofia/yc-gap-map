@@ -93,7 +93,7 @@ def match_labels(cfg: dict, log: logging.Logger | None = None) -> dict[int, dict
         return {}
     labels = json.loads(labels_file.read_text(encoding="utf-8"))
     members = pd.read_parquet(ROOT / cfg["paths"]["interim_dir"] / "clusters.parquet", columns=["slug", "cluster"])
-    where = dict(zip(members["slug"], members["cluster"]))
+    where = dict(zip(members["slug"], members["cluster"], strict=True))
     pairs = []
     for k, lab in enumerate(labels):
         hits = pd.Series([where.get(s, -1) for s in lab["sample_slugs"]])
@@ -110,8 +110,13 @@ def match_labels(cfg: dict, log: logging.Logger | None = None) -> dict[int, dict
     if log:
         clusters = set(members["cluster"]) - {-1}
         moved = sum(c != lab["cluster"] for c, lab in out.items())
-        log.info("labels matched %d of %d clusters (%d renumbered), %d labels unused",
-                 len(out), len(clusters), moved, len(labels) - len(used))
+        log.info(
+            "labels matched %d of %d clusters (%d renumbered), %d labels unused",
+            len(out),
+            len(clusters),
+            moved,
+            len(labels) - len(used),
+        )
         for c in sorted(clusters - set(out)):
             log.warning("cluster %d has no label: rerun 05_label_export and label it", c)
     return out

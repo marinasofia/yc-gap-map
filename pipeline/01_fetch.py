@@ -19,7 +19,7 @@ def main() -> None:
     data = json.loads(body)
     if not isinstance(data, list) or not data:
         raise ValueError("Expected a non empty JSON list of companies")
-    bad = [i for i, c in enumerate(data) if not isinstance(c, dict) or not REQUIRED <= c.keys()]
+    bad = [i for i, c in enumerate(data) if not isinstance(c, dict) or not c.keys() >= REQUIRED]
     if bad:
         raise ValueError(f"{len(bad)} records missing required fields, first at index {bad[0]}")
 

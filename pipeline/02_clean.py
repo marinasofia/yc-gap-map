@@ -10,8 +10,19 @@ import pandas as pd
 from common import get_logger, latest_raw, load_config, path
 
 KEEP = [
-    "id", "name", "slug", "one_liner", "long_description", "batch", "status",
-    "tags", "industries", "regions", "team_size", "website", "url",
+    "id",
+    "name",
+    "slug",
+    "one_liner",
+    "long_description",
+    "batch",
+    "status",
+    "tags",
+    "industries",
+    "regions",
+    "team_size",
+    "website",
+    "url",
 ]
 
 # Season order inside a year, and the month each batch roughly starts.
@@ -93,7 +104,7 @@ def main() -> None:
     n = cfg["clean"]["description_chars"]
     df["embed_text"] = [
         ". ".join(p for p in (ol, desc[:n].strip(), ", ".join(tags)) if p)
-        for ol, desc, tags in zip(df["one_liner"], df["long_description"], df["tags"])
+        for ol, desc, tags in zip(df["one_liner"], df["long_description"], df["tags"], strict=True)
     ]
 
     df = df.sort_values(["batch_sort", "name"]).reset_index(drop=True)

@@ -10,8 +10,9 @@ SKIP = ("site/package-lock.json", "data/rfs.json", "site/public/data/", "site/pu
 
 
 def test_no_em_or_en_dashes():
-    files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT,
-                           capture_output=True, text=True, check=True).stdout.split()
+    files = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.split()
     bad = []
     for f in files:
         if f.endswith(TEXT) and not f.startswith(SKIP):
