@@ -1,0 +1,31 @@
+{
+  "companies": 6331,
+  "clusters": 63,
+  "noise_share_strict": 0.5211,
+  "noise_share_final": 0.0505,
+  "silhouette_cluster_space": 0.3109,
+  "silhouette_embedding_cosine": 0.0269,
+  "silhouette_random_labels_cosine": -0.0692,
+  "stability": [
+    {
+      "seed": 7,
+      "clusters": 70,
+      "adjusted_rand_index": 0.8032,
+      "share_clustered_in_both": 0.9003
+    },
+    {
+      "seed": 13,
+      "clusters": 65,
+      "adjusted_rand_index": 0.7864,
+      "share_clustered_in_both": 0.9095
+    },
+    {
+      "seed": 21,
+      "clusters": 70,
+      "adjusted_rand_index": 0.7677,
+      "share_clustered_in_both": 0.9071
+    }
+  ],
+  "stability_ari_mean": 0.7858,
+  "stability_ari_min": 0.7677
+}
