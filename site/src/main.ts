@@ -3,7 +3,7 @@
 
 import "./style.css";
 import { ERAS, STATUS_COLORS } from "./colors";
-import { loadData, type Data, type Gap, type GapType } from "./data";
+import { loadData, safeHref, type Data, type Gap, type GapType } from "./data";
 import { byId as $, button, el, fmt, link, pct } from "./dom";
 import { Inspector, KIND, type Agg } from "./inspector";
 import { GapMap, type ColorMode, type MapState } from "./map";
@@ -441,7 +441,7 @@ function setup(data: Data): void {
   setSheet(!isMobile());
   if (storageGet(HELP_KEY) !== "1") setPop(helpPop);
   $("credit").replaceChildren(
-    "Data: ", link(data.meta.sources.companies, "yc-oss"), ` from YC's public directory, ${data.meta.data_date}. Not affiliated with Y Combinator.`,
+    "Data: ", link(safeHref(data.meta.sources.companies) ?? "https://github.com/yc-oss/api", "yc-oss"), ` from YC's public directory, ${data.meta.data_date}. Not affiliated with Y Combinator.`,
   );
 }
 
