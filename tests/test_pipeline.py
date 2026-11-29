@@ -69,14 +69,17 @@ def test_committed_labels_are_valid(mod):
     )
 
 
-def test_dbt_vars_follow_config(mod):
+def test_dbt_vars_follow_config(mod, tmp_path):
     analytics = mod("07_analytics")
     cfg = load_config()
+    # Raw downloads are not committed, so give the data year its own synthetic raw file.
+    cfg["paths"]["raw_dir"] = str(tmp_path)
+    (tmp_path / "companies_2026-11-10.json").write_text("[]", encoding="utf-8")
     v = analytics.dbt_vars(cfg)
     assert v["rising_ratio"] == cfg["gaps"]["momentum"]["rising_ratio"]
     assert v["momentum_years"] == cfg["gaps"]["momentum"]["years"]
     assert v["rfs_min_batches_since"] == cfg["gaps"]["rfs"]["min_batches_since"]
-    assert 2020 <= v["as_of_year"] <= 2100
+    assert v["as_of_year"] == 2026
 
 
 def test_model_files_are_checksum_verified(mod, tmp_path):
