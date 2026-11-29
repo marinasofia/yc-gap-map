@@ -77,3 +77,22 @@ def test_dbt_vars_follow_config(mod):
     assert v["momentum_years"] == cfg["gaps"]["momentum"]["years"]
     assert v["rfs_min_batches_since"] == cfg["gaps"]["rfs"]["min_batches_since"]
     assert 2020 <= v["as_of_year"] <= 2100
+
+
+def test_model_files_are_checksum_verified(mod, tmp_path):
+    import copy
+    import hashlib
+
+    embed = mod("03_embed")
+    cfg = copy.deepcopy(load_config())
+    cfg["paths"]["interim_dir"] = str(tmp_path)
+    ec = cfg["embed"]
+    good = b"weights"
+    ec["model_files"] = {"model.safetensors": hashlib.sha256(good).hexdigest()}
+    folder = tmp_path / "models" / ec["model"].replace("/", "__") / ec["revision"]
+    folder.mkdir(parents=True)
+    (folder / "model.safetensors").write_bytes(good)
+    assert embed.ensure_model(cfg) == folder
+    (folder / "model.safetensors").write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        embed.ensure_model(cfg)

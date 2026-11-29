@@ -12,3 +12,11 @@ useDefault = true
 # [[allowlists]]
 # description = "Synthetic fixture with fake card numbers"
 # paths = ['''tests/fixtures/fake_cards\.json$''']
+
+[[allowlists]]
+description = "sha256 checksums of the pinned embedding model files (names like tokenizer.json trip the generic key rule)"
+condition = "AND"
+paths = ['''^pipeline/config\.yaml$''']
+regexTarget = "line"
+# Matched against the whole line, which carries a diff prefix in git scans, so no ^ anchor.
+regexes = ['''\s[\w./-]+: [0-9a-f]{64}\s*$''']

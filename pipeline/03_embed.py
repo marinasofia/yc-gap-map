@@ -19,21 +19,26 @@ def ensure_model(cfg: dict, log=None) -> Path:
     """Download the pinned model files once into data/interim/models and return the folder.
 
     Plain urllib is used instead of huggingface_hub so the download works behind proxies
-    where the hub client fails TLS, and so the revision is explicit.
+    where the hub client fails TLS, and so the revision is explicit. Every file is checked
+    against the sha256 in config, on download and on reuse.
     """
     ec = cfg["embed"]
     folder = path(cfg, "interim_dir") / "models" / ec["model"].replace("/", "__") / ec["revision"]
-    for name in ec["model_files"]:
+    for name, sha in ec["model_files"].items():
         dest = folder / name
-        if dest.exists():
-            continue
-        url = f"https://huggingface.co/{ec['model']}/resolve/{ec['revision']}/{name}"
-        if log:
-            log.info("downloading %s", name)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        tmp = dest.with_suffix(dest.suffix + ".part")
-        tmp.write_bytes(download(url))
-        tmp.rename(dest)
+        if not dest.exists():
+            url = f"https://huggingface.co/{ec['model']}/resolve/{ec['revision']}/{name}"
+            if log:
+                log.info("downloading %s", name)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            body = download(url)
+            if hashlib.sha256(body).hexdigest() != sha:
+                raise ValueError(f"checksum mismatch for downloaded {name}; refusing to use it")
+            tmp = dest.with_suffix(dest.suffix + ".part")
+            tmp.write_bytes(body)
+            tmp.rename(dest)
+        elif hashlib.sha256(dest.read_bytes()).hexdigest() != sha:
+            raise ValueError(f"checksum mismatch for cached {dest}; delete it to download again")
     return folder
 
 
