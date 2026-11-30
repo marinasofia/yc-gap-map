@@ -97,6 +97,14 @@ export interface Survival {
   cox: { reference: string; companies: number; shutdowns: number; concordance: number; terms: CoxTerm[]; pooled_industries: string[] };
 }
 
+export interface Definition {
+  name: string;
+  definition: string;
+  grain: string;
+  filters: string;
+  decision: string;
+}
+
 export interface Metrics {
   kpis: Kpis;
   dbt: { models: number; tests: number };
@@ -107,6 +115,7 @@ export interface Metrics {
   dying_clusters: Dying[];
   hazard: HazardRow[];
   survival: Survival;
+  definitions: Definition[];
   rfs: { coverage: { coverage: string; requests: number }[]; unanswered: Rfs[] };
 }
 

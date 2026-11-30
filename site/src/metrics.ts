@@ -330,6 +330,21 @@ function survivalTables(m: Metrics): void {
     [1, 2, 3]);
 }
 
+function definitions(m: Metrics): void {
+  $("defs").replaceChildren(
+    ...m.definitions.map((d) => {
+      const item = el("details", undefined, "def");
+      item.append(el("summary", d.name));
+      const dl = el("dl");
+      for (const [k, v] of [["Definition", d.definition], ["One value is", d.grain], ["Left out", d.filters], ["Answers", d.decision]]) {
+        dl.append(el("dt", k), el("dd", v));
+      }
+      item.append(dl);
+      return item;
+    }),
+  );
+}
+
 function setup(m: Metrics): void {
   const k = m.kpis;
   const matureTo = k.as_of_year - k.mature_cohort_years;
@@ -341,6 +356,7 @@ function setup(m: Metrics): void {
   cohortTable(m.cohorts);
   survivalChart(m.survival.curve);
   survivalTables(m);
+  definitions(m);
   let resizeTimer = 0;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);

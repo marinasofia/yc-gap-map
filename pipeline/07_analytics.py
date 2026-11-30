@@ -20,8 +20,9 @@ import time
 from pathlib import Path
 
 import duckdb
-import survival
+import yaml
 
+import survival
 from common import ROOT, get_logger, latest_raw, load_config, path
 
 PROJECT = ROOT / "analytics"
@@ -166,6 +167,9 @@ def main() -> None:
     db = path(cfg, "interim_dir") / "analytics.duckdb"
     metrics = export(db, dbt_counts, cfg)
     metrics["survival"] = survival.run(db, log)
+    # Metric definitions for the site's glossary, from the same file the tests check against.
+    spec = yaml.safe_load((PROJECT / "metric_spec.yml").read_text(encoding="utf-8"))["metrics"]
+    metrics["definitions"] = [{k: m[k] for k in ("name", "definition", "grain", "filters", "decision")} for m in spec]
     out = site / "metrics.json"
     out.write_text(json.dumps(metrics, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log.info(

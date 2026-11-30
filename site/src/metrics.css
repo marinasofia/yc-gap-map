@@ -215,6 +215,47 @@ main {
   font-weight: 700;
 }
 
+.defs {
+  margin-top: 8px;
+  border-top: 1px solid var(--grid);
+}
+
+.def {
+  border-bottom: 1px solid var(--grid);
+  padding: 8px 0;
+  font-size: 13.5px;
+}
+
+.def summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.def dl {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 4px 12px;
+  margin: 8px 0 4px;
+}
+
+.def dt {
+  color: var(--muted);
+}
+
+.def dd {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .def dl {
+    grid-template-columns: 1fr;
+  }
+
+  .def dd {
+    margin-bottom: 6px;
+  }
+}
+
 .tip-sub {
   font-size: 12px;
   color: var(--muted);

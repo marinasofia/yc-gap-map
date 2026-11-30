@@ -1,0 +1,95 @@
+# Metric spec: one definition per headline number, shared by the site, the README and the tests.
+#
+# For each metric:
+#   definition   what is counted, in plain words
+#   grain        what one row or one value describes
+#   filters      what is left out, and why
+#   source       the dbt model and column it comes from
+#   value        where it sits in metrics.json (dots for keys, [n] for list items)
+#   expected     the plausible range; tests/test_metric_spec.py fails outside it, because a
+#                value out of range is far more likely a bug than a finding
+#   decision     the question it helps someone answer
+#
+# Readers in mind: founders choosing a market and investors scanning for one. Both ask the
+# same three questions: is this market open, is it crowded, and do companies here survive?
+metrics:
+  - name: Companies
+    definition: YC companies in the public directory with a parseable batch and some description.
+    grain: whole dataset
+    filters: 1 company with batch "Unspecified" and companies with no one liner and no description are dropped.
+    source: mart_kpis.companies
+    value: kpis.companies
+    expected: [5000, 9000]
+    decision: Scope. Every other number is a share of this.
+
+  - name: Failure rate, mature cohorts
+    definition: Inactive companies divided by all companies from batches at least 5 years old.
+    grain: a group of companies (all of YC, a sector, a cluster)
+    filters: Cohorts younger than 5 years are excluded, because they have not had time to fail. Groups with fewer than 30 mature companies are not ranked.
+    source: mart_kpis.mature_failure_rate, mart_industry_outcomes.failure_rate
+    value: kpis.mature_failure_rate
+    expected: [0.15, 0.45]
+    decision: Is this a market where companies tend to die? Compare a sector against this all of YC baseline.
+
+  - name: Exit share
+    definition: Acquired or public companies divided by all companies.
+    grain: whole dataset
+    filters: None. Includes young cohorts, so it understates eventual exits.
+    source: mart_kpis.exit_share
+    value: kpis.exit_share
+    expected: [0.05, 0.30]
+    decision: How often does a YC company reach an exit at all?
+
+  - name: Momentum share ratio
+    definition: A cluster's share of the latest full batch year divided by its share three years earlier.
+    grain: one map cluster
+    filters: Clusters with fewer than 15 companies in the window are labeled steady. Rising at 1.25 or more, cooling at 0.80 or less.
+    source: mart_cluster_momentum.share_ratio
+    value: rising[0].ratio
+    expected: [1.25, 10]
+    decision: Is attention moving into this market (crowding) or away from it (opening or dying)?
+
+  - name: Unanswered requests
+    definition: Requests for Startups with no YC company funded since posting whose description has cosine similarity of at least 0.45 to the request.
+    grain: one request
+    filters: Requests with fewer than 3 batches since posting are too new to judge.
+    source: mart_rfs_coverage.coverage
+    value: kpis.rfs_unanswered
+    expected: [0, 40]
+    decision: Which ideas has YC asked for that nobody built?
+
+  - name: Still running at 5 years
+    definition: Kaplan Meier survival at age 5, the share not shut down, with late entry; acquisitions end a record without counting as a shutdown.
+    grain: all companies tracked since August 2024
+    filters: Companies already inactive, acquired or public when tracking began are excluded.
+    source: mart_survival_curve.survival
+    value: survival.curve[5].survival
+    expected: [0.60, 0.97]
+    decision: How likely is a company to still be running five years after its batch?
+
+  - name: Still running at 10 years
+    definition: As above, at age 10.
+    grain: all companies tracked since August 2024
+    filters: As above. Assumes the 2024 to 2026 shutdown rates apply at every age.
+    source: mart_survival_curve.survival
+    value: survival.curve[10].survival
+    expected: [0.40, 0.95]
+    decision: The long run version of the question above.
+
+  - name: Annual shutdown rate by age
+    definition: Shutdowns divided by company years at risk within an age band.
+    grain: one age band for one group (all, an era, a sector)
+    filters: Cells with fewer than 100 company years at risk are marked unreliable and hidden on the site.
+    source: mart_shutdown_hazard.shutdown_rate
+    value: hazard[2].shutdown_rate
+    expected: [0.005, 0.20]
+    decision: At what age is a company most at risk, and is a market riskier than others of the same age?
+
+  - name: Hazard ratio by industry
+    definition: Cox model ratio of the shutdown rate in an industry to B2B companies of the same age.
+    grain: one top level industry
+    filters: Industries with fewer than 5 shutdowns are pooled as Other.
+    source: survival.py, from mart_survival_spells
+    value: survival.cox.concordance
+    expected: [0.5, 0.8]
+    decision: Holding age fixed, which industries shut down more often? The value checked here is the model's concordance.
