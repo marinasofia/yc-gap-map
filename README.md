@@ -13,11 +13,11 @@
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
-![6,331 YC companies grouped by what they do, colored by status](docs/images/map-overview.jpg)
+![Twenty years of YC filling the map batch by batch, colored by status](docs/images/time-slider.gif)
 
 ## About
 
-6,331 YC companies, embedded by what they do and clustered into 63 markets. Hover a market to see its companies, click a chart to filter the map, and find three kinds of opportunity:
+6,331 YC companies, embedded by what they do and clustered into 63 markets. Play twenty years of batches, hover a market to see its companies, click a chart to filter the map, share any view as a link, and find three kinds of opportunity:
 
 - **Empty space** between related markets that nobody has built
 - **Graveyards**, where YC companies died years ago and new technology may change the outcome

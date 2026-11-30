@@ -6,6 +6,17 @@
     <meta name="description" content="Every Y Combinator company on one map, with the gaps between them: empty space, graveyards, and unanswered Requests for Startups." />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'" />
     <title>YC Gap Map</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="YC Gap Map" />
+    <meta property="og:title" content="YC Gap Map: every YC company on one map" />
+    <meta property="og:description" content="6,331 Y Combinator companies grouped by what they do: where they die, which markets are rising, and the gaps nobody has built." />
+    <meta property="og:url" content="https://marinasofia.github.io/yc-gap-map/" />
+    <meta property="og:image" content="https://marinasofia.github.io/yc-gap-map/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A map of 6,331 YC companies colored by status, with the headline: where YC companies die, and what's still missing." />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <canvas id="map" aria-label="Map of Y Combinator companies. Use the search box or the inspector to explore."></canvas>
@@ -27,6 +38,7 @@
           <button type="button" data-mode="year" aria-pressed="false">Year</button>
           <button type="button" data-mode="cluster" aria-pressed="false">Cluster</button>
         </div>
+        <button type="button" class="tool" id="share-btn" title="Copy a link to this exact view">Share</button>
         <div class="pop-wrap">
           <button type="button" class="tool" id="layers-btn" aria-expanded="false" aria-controls="layers-pop">Layers</button>
           <div class="popover" id="layers-pop" hidden>
@@ -52,9 +64,18 @@
       </div>
     </header>
 
-    <div class="legend-bar" id="legend-bar" role="group" aria-label="Color legend and filters">
-      <div class="legend-chips" id="legend"></div>
-      <div class="active-filters" id="active-filters"></div>
+    <div class="legend-bar" id="legend-bar">
+      <div class="legend-row" role="group" aria-label="Color legend and filters">
+        <div class="legend-chips" id="legend"></div>
+        <div class="active-filters" id="active-filters"></div>
+      </div>
+      <div class="timeline" role="group" aria-label="Time">
+        <button type="button" class="play" id="play" aria-label="Play 20 years of YC">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path id="play-icon" d="M4 2.5v11l9.5-5.5z" /></svg>
+        </button>
+        <input type="range" id="time" min="0" max="0" step="1" value="0" aria-label="Show companies funded up to this batch" />
+        <output id="time-label" for="time" class="time-label">All batches</output>
+      </div>
     </div>
 
     <div class="zoom" role="group" aria-label="Zoom">

@@ -465,6 +465,64 @@ a:focus-visible,
   z-index: 5;
 }
 
+.legend-bar {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(560px, 100%);
+  padding: 6px 12px 6px 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+}
+
+.play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  fill: #fff;
+  cursor: pointer;
+}
+
+.play:hover {
+  filter: brightness(0.94);
+}
+
+.timeline input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.time-label {
+  flex: none;
+  min-width: 118px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 .legend-chips,
 .active-filters {
   display: flex;

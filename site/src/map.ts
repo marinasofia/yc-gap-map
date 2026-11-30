@@ -20,6 +20,10 @@ export interface MapState {
   /** Cluster in the spotlight: its spokes stay drawn and other companies fade. */
   selectedCluster: number | null;
   selectedCompany: number | null;
+  /** Time slider: only batches up to this index (into companies.batches) are shown. */
+  maxBatch: number;
+  /** While the time slider plays, the newest batch is drawn larger so it reads as arriving. */
+  pulseBatch: number | null;
 }
 
 export interface MapHandlers {
@@ -30,6 +34,8 @@ export interface MapHandlers {
   onClickGap(gap: Gap): void;
   onClickCluster(id: number): void;
   onClickEmpty(): void;
+  /** Called after every redraw; the page debounces it to keep the URL in sync with the view. */
+  onViewChange?(): void;
 }
 
 export interface Insets {
@@ -39,7 +45,7 @@ export interface Insets {
   left: number;
 }
 
-interface View {
+export interface View {
   cx: number;
   cy: number;
   zoom: number;
@@ -168,6 +174,18 @@ export class GapMap {
     if (!cl) return null;
     const x = this.sx(cl.x), y = this.sy(cl.y);
     return x < 0 || y < 0 || x > this.w || y > this.h ? null : { x, y };
+  }
+
+  /** The current view, for the shareable URL. */
+  getView(): View {
+    return { ...this.view };
+  }
+
+  /** Jump to a view without animation, for example from a shared URL. */
+  setView(v: View): void {
+    if (![v.cx, v.cy, v.zoom].every(Number.isFinite)) return;
+    this.view = { cx: v.cx, cy: v.cy, zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.zoom)) };
+    this.requestDraw();
   }
 
   get zoom(): number {
@@ -313,7 +331,12 @@ export class GapMap {
   passesExceptYears(i: number): boolean {
     const c = this.data.companies;
     const s = this.state;
-    return !s.hiddenStatus.has(c.status[i]) && !s.hiddenEra.has(this.data.era[i]) && (s.sector === null || c.sector[i] === s.sector);
+    return (
+      c.batch[i] <= s.maxBatch &&
+      !s.hiddenStatus.has(c.status[i]) &&
+      !s.hiddenEra.has(this.data.era[i]) &&
+      (s.sector === null || c.sector[i] === s.sector)
+    );
   }
 
   /** A company passes every filter. */
@@ -369,19 +392,21 @@ export class GapMap {
     // Batch dots by color: one path per color is much faster than one per dot.
     const back = new Map<string, number[]>();
     const front = new Map<string, number[]>();
+    const pulse = new Map<string, number[]>();
     this.shownPerCluster.clear();
     for (let i = 0; i < c.x.length; i++) {
       if (!this.passes(i)) continue;
       this.shownPerCluster.set(c.cluster[i], (this.shownPerCluster.get(c.cluster[i]) ?? 0) + 1);
       const px = this.sx(c.x[i]), py = this.sy(c.y[i]);
       if (px < -pad || py < -pad || px > w + pad || py > h + pad) continue;
-      const target = active !== null && c.cluster[i] === active ? front : back;
+      const target = active !== null && c.cluster[i] === active ? front : c.batch[i] === this.state.pulseBatch ? pulse : back;
       const col = this.colorOf(i);
       let b = target.get(col);
       if (!b) target.set(col, (b = []));
       b.push(px, py);
     }
     this.fillDots(back, r, active !== null ? 0.16 : dimAll ? 0.4 : 0.88);
+    if (pulse.size) this.fillDots(pulse, r * 1.9, 1);
 
     let progress = 1;
     if (active !== null) {
@@ -416,6 +441,7 @@ export class GapMap {
     this.drawClusterLabels(placed, active);
 
     if (progress < 1) this.requestDraw();
+    this.handlers.onViewChange?.();
   }
 
   private fillDots(buckets: Map<string, number[]>, r: number, alpha: number): void {

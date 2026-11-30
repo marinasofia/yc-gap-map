@@ -69,6 +69,14 @@ function setup(data: Data): void {
     selectedGap: null,
     selectedCluster: null,
     selectedCompany: null,
+    maxBatch: c.batches.length - 1,
+    pulseBatch: null,
+  };
+  const lastBatch = c.batches.length - 1;
+  const SEASON: Record<string, string> = { W: "Winter", X: "Spring", S: "Summer", F: "Fall" };
+  const batchName = (k: number) => {
+    const b = c.batches[k] ?? "";
+    return `${SEASON[b[0]] ?? b[0]} ${2000 + Number(b.slice(1))}`;
   };
 
   // Tooltip on hover only; selection goes to the inspector.
@@ -94,7 +102,9 @@ function setup(data: Data): void {
     return nodes;
   };
 
-  const isFiltered = () => state.hiddenStatus.size + state.hiddenEra.size + state.years.size > 0 || state.sector !== null;
+  let ready = false;
+  const isFiltered = () =>
+    state.hiddenStatus.size + state.hiddenEra.size + state.years.size > 0 || state.sector !== null || state.maxBatch < lastBatch;
 
   // Selection: exactly one of overview, cluster, gap, company.
   const select = (next: { cluster?: number; gap?: Gap; company?: number }) => {
@@ -108,6 +118,7 @@ function setup(data: Data): void {
     else if (next.company !== undefined) inspector.showCompany(next.company);
     else inspector.showOverview(aggregate(), state, isFiltered());
     if (next.cluster !== undefined || next.gap || next.company !== undefined) setSheet(true);
+    scheduleUrl();
   };
   const selectCluster = (id: number) => {
     select({ cluster: id });
@@ -138,6 +149,10 @@ function setup(data: Data): void {
     onClickCluster: selectCluster,
     onClickEmpty() {
       if (state.selectedCluster !== null || state.selectedGap || state.selectedCompany !== null) select({});
+    },
+    // The map draws once while it is being built, before the URL code below exists.
+    onViewChange: () => {
+      if (ready) scheduleUrl();
     },
   });
 
@@ -202,6 +217,7 @@ function setup(data: Data): void {
       if (key !== "era" && state.hiddenEra.has(data.era[i])) continue;
       if (state.sector !== null && c.sector[i] !== state.sector) continue;
       if (state.years.size && !state.years.has(data.year[i])) continue;
+      if (c.batch[i] > state.maxBatch) continue;
       const k = key === "status" ? c.status[i] : data.era[i];
       out.set(k, (out.get(k) ?? 0) + 1);
     }
@@ -246,6 +262,7 @@ function setup(data: Data): void {
     };
     if (state.years.size) pill(state.years.size === 1 ? `Batch ${[...state.years][0]}` : `${state.years.size} batch years`, () => state.years.clear());
     if (state.sector !== null) pill(c.sectors[state.sector], () => (state.sector = null));
+    if (state.maxBatch < lastBatch) pill(`Up to ${batchName(state.maxBatch)}`, () => setTime(lastBatch));
     if (state.colorMode !== "status" && state.hiddenStatus.size) pill(`${state.hiddenStatus.size} status hidden`, () => state.hiddenStatus.clear());
     if (state.colorMode !== "year" && state.hiddenEra.size) pill(`${state.hiddenEra.size} era hidden`, () => state.hiddenEra.clear());
     if (isFiltered()) {
@@ -257,6 +274,8 @@ function setup(data: Data): void {
         state.hiddenEra.clear();
         state.years.clear();
         state.sector = null;
+        stopPlay();
+        setTime(lastBatch, false, false);
         filtersChanged();
       }));
     }
@@ -268,7 +287,116 @@ function setup(data: Data): void {
     map.setState({ hiddenStatus: state.hiddenStatus, hiddenEra: state.hiddenEra, years: state.years, sector: state.sector });
     renderLegend();
     if (inspector.view === "overview") inspector.showOverview(aggregate(), state, isFiltered());
+    scheduleUrl();
   };
+
+  // Time slider: show the map as it was after any batch, or play it from 2005.
+  const time = $<HTMLInputElement>("time");
+  const timeLabel = $("time-label");
+  const playBtn = $("play");
+  const playIcon = $("play-icon");
+  time.max = String(lastBatch);
+  time.value = String(lastBatch);
+  let playing = 0;
+  const setTime = (k: number, pulse = false, notify = true) => {
+    state.maxBatch = Math.max(0, Math.min(lastBatch, Math.round(k)));
+    state.pulseBatch = pulse ? state.maxBatch : null;
+    time.value = String(state.maxBatch);
+    timeLabel.textContent = state.maxBatch >= lastBatch ? "All batches" : `Up to ${batchName(state.maxBatch)}`;
+    map.setState({ maxBatch: state.maxBatch, pulseBatch: state.pulseBatch });
+    if (notify) filtersChanged();
+  };
+  const stopPlay = () => {
+    if (!playing) return;
+    clearInterval(playing);
+    playing = 0;
+    playIcon.setAttribute("d", "M4 2.5v11l9.5-5.5z");
+    playBtn.setAttribute("aria-label", "Play 20 years of YC");
+    map.setState({ pulseBatch: null });
+  };
+  playBtn.addEventListener("click", () => {
+    if (playing) return stopPlay();
+    if (state.maxBatch >= lastBatch) setTime(0, true);
+    playIcon.setAttribute("d", "M4 2.5h3v11H4zM9 2.5h3v11H9z");
+    playBtn.setAttribute("aria-label", "Pause");
+    playing = window.setInterval(() => {
+      if (state.maxBatch >= lastBatch) {
+        stopPlay();
+        setTime(lastBatch);
+        return;
+      }
+      setTime(state.maxBatch + 1, true);
+    }, 160);
+  });
+  time.addEventListener("input", () => {
+    stopPlay();
+    setTime(Number(time.value));
+  });
+
+  // Shareable URL: the address always describes the current view, filters and selection.
+  // Everything read back from it is checked against the data before it is used.
+  let urlTimer = 0;
+  const writeUrl = () => {
+    const q = new URLSearchParams();
+    if (state.colorMode !== "status") q.set("color", state.colorMode);
+    if (state.hiddenStatus.size) q.set("hide", [...state.hiddenStatus].map((k) => c.statuses[k]).join(","));
+    if (state.hiddenEra.size) q.set("era", [...state.hiddenEra].join(","));
+    if (state.years.size) q.set("years", [...state.years].sort().join(","));
+    if (state.sector !== null) q.set("sector", c.sectors[state.sector]);
+    if (state.maxBatch < lastBatch) q.set("until", c.batches[state.maxBatch]);
+    if (state.selectedCluster !== null) q.set("cluster", data.clusterById.get(state.selectedCluster)?.name ?? "");
+    if (state.selectedGap) q.set("gap", state.selectedGap.id);
+    if (state.selectedCompany !== null) q.set("company", c.slug[state.selectedCompany]);
+    const v = map.getView();
+    q.set("view", [v.cx, v.cy, v.zoom].map((n) => n.toFixed(3)).join(","));
+    history.replaceState(null, "", `${location.pathname}?${q.toString()}`);
+  };
+  const scheduleUrl = () => {
+    clearTimeout(urlTimer);
+    urlTimer = window.setTimeout(writeUrl, 300);
+  };
+  const readUrl = () => {
+    const q = new URLSearchParams(location.search);
+    const color = q.get("color");
+    if (color === "year" || color === "cluster") {
+      state.colorMode = color;
+      seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === color)));
+      map.setState({ colorMode: color });
+    }
+    for (const name of (q.get("hide") ?? "").split(",")) {
+      const k = c.statuses.indexOf(name);
+      if (k >= 0) state.hiddenStatus.add(k);
+    }
+    for (const e of (q.get("era") ?? "").split(",")) {
+      const k = Number(e);
+      if (e !== "" && Number.isInteger(k) && k >= 0 && k < ERAS.length) state.hiddenEra.add(k);
+    }
+    for (const y of (q.get("years") ?? "").split(",")) {
+      const k = Number(y);
+      if (Number.isInteger(k) && k >= data.firstYear && k <= data.lastYear) state.years.add(k);
+    }
+    const sector = c.sectors.indexOf(q.get("sector") ?? "");
+    if (sector >= 0) state.sector = sector;
+    const until = c.batches.indexOf(q.get("until") ?? "");
+    if (until >= 0) setTime(until, false, false);
+    const cluster = data.clusters.find((k) => k.name === q.get("cluster"));
+    const gap = data.gaps.find((g) => g.id === q.get("gap"));
+    const company = c.slug.indexOf(q.get("company") ?? "");
+    const view = (q.get("view") ?? "").split(",").map(Number);
+    return { cluster, gap, company: company >= 0 ? company : undefined, view: view.length === 3 ? view : null };
+  };
+
+  $("share-btn").addEventListener("click", async () => {
+    writeUrl();
+    const btn = $("share-btn");
+    try {
+      await navigator.clipboard.writeText(location.href);
+      btn.textContent = "Link copied";
+    } catch {
+      btn.textContent = "Copy the address bar";
+    }
+    setTimeout(() => (btn.textContent = "Share"), 1600);
+  });
 
   // Color mode.
   const seg = $("color-mode");
@@ -279,6 +407,7 @@ function setup(data: Data): void {
     state.colorMode = b.dataset.mode as ColorMode;
     map.setState({ colorMode: state.colorMode });
     renderLegend();
+    scheduleUrl();
   });
 
   // Layers.
@@ -436,9 +565,17 @@ function setup(data: Data): void {
     if (e.key === "0") map.resetView();
   });
 
+  const fromUrl = readUrl();
+  map.setState({ hiddenStatus: state.hiddenStatus, hiddenEra: state.hiddenEra, years: state.years, sector: state.sector });
   renderLegend();
-  select({});
   setSheet(!isMobile());
+  if (fromUrl.cluster) select({ cluster: fromUrl.cluster.id });
+  else if (fromUrl.gap) select({ gap: fromUrl.gap });
+  else if (fromUrl.company !== undefined) select({ company: fromUrl.company });
+  else select({});
+  if (fromUrl.view) map.setView({ cx: fromUrl.view[0], cy: fromUrl.view[1], zoom: fromUrl.view[2] });
+  else if (fromUrl.cluster) map.fitCluster(fromUrl.cluster.id);
+  ready = true;
   if (storageGet(HELP_KEY) !== "1") setPop(helpPop);
   $("credit").replaceChildren(
     "Data: ", link(safeHref(data.meta.sources.companies) ?? "https://github.com/yc-oss/api", "yc-oss"), ` from YC's public directory, ${data.meta.data_date}. Not affiliated with Y Combinator.`,
