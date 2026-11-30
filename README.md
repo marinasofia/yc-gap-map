@@ -3,7 +3,7 @@
 <h3 align="center">Every Y Combinator company on one map, and the gaps between them</h3>
 
 <p align="center">
-| <a href="https://marinasofia.github.io/yc-gap-map/"><b>Live map</b></a> | <a href="https://marinasofia.github.io/yc-gap-map/metrics.html"><b>Metrics</b></a> | <a href="docs/METHODS.md"><b>Methods</b></a> | <a href="https://marinasofia.github.io/yc-gap-map/dbt-docs/"><b>dbt lineage</b></a> |
+| <a href="https://marinasofia.github.io/yc-gap-map/"><b>Live map</b></a> | <a href="https://marinasofia.github.io/yc-gap-map/metrics.html"><b>Metrics</b></a> | <a href="docs/one-pager.md"><b>One pager</b></a> | <a href="docs/METHODS.md"><b>Methods</b></a> | <a href="https://marinasofia.github.io/yc-gap-map/dbt-docs/"><b>dbt lineage</b></a> |
 </p>
 
 <p align="center">
