@@ -107,6 +107,8 @@ def main() -> None:
         for ol, desc, tags in zip(df["one_liner"], df["long_description"], df["tags"], strict=True)
     ]
 
+    # When the snapshot was downloaded, from the raw file name. dbt checks it for freshness.
+    df["fetched_at"] = pd.Timestamp(src.stem.split("_")[-1])
     df = df.sort_values(["batch_sort", "name"]).reset_index(drop=True)
     out = path(cfg, "interim_dir") / "companies.parquet"
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -1,8 +1,12 @@
 # Common tasks. Run `make help` for the list.
 .DEFAULT_GOAL := help
-.PHONY: help setup data analytics site-data evaluate test lint format site serve check clean
+.PHONY: help setup data analytics site-data evaluate test dbt-fixtures lint format site serve check clean
 
 DBT := cd analytics && uv run dbt
+PY_DIRS := pipeline tests analytics/fixtures
+FIXTURE_VARS := '{interim_dir: fixtures/data, rfs_path: fixtures/data/rfs.json, as_of_year: 2026}'
+# DuckDB file for the synthetic build only, relative to analytics/. CI points it at a temp folder.
+FIXTURE_DB ?= fixtures/fixtures.duckdb
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -26,14 +30,17 @@ evaluate: ## Measure cluster quality and seed stability (about 2 minutes)
 test: ## Unit and consistency tests
 	uv run pytest
 
-lint: ## Lint and format checks for Python, plus dbt project parsing
-	uv run ruff check pipeline tests
-	uv run ruff format --check pipeline tests
-	$(DBT) parse --profiles-dir . --quiet
+dbt-fixtures: ## Build every dbt model, contract and test on synthetic data (what CI runs)
+	uv run python analytics/fixtures/make_fixtures.py
+	cd analytics && YCGAP_DUCKDB=$(FIXTURE_DB) uv run dbt build --profiles-dir . --vars $(FIXTURE_VARS)
+
+lint: ## Lint and format checks for Python
+	uv run ruff check $(PY_DIRS)
+	uv run ruff format --check $(PY_DIRS)
 
 format: ## Format Python code
-	uv run ruff format pipeline tests
-	uv run ruff check --fix pipeline tests
+	uv run ruff format $(PY_DIRS)
+	uv run ruff check --fix $(PY_DIRS)
 
 site: ## Type check and build the static site into site/dist
 	npm run build --prefix site
@@ -41,7 +48,7 @@ site: ## Type check and build the static site into site/dist
 serve: ## Run the site locally with hot reload
 	npm run dev --prefix site
 
-check: lint test site ## Everything CI runs
+check: lint test dbt-fixtures site ## Everything CI runs
 
 clean: ## Remove build output (keeps downloaded and cached data)
 	rm -rf site/dist analytics/target analytics/logs

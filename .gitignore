@@ -21,6 +21,8 @@ secrets/
 
 # dbt build output
 analytics/target/
+analytics/fixtures/data/
+analytics/fixtures/*.duckdb
 analytics/logs/
 analytics/dbt_packages/
 analytics/.user.yml

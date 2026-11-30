@@ -4,5 +4,5 @@ yc_gap_map:
   outputs:
     local:
       type: duckdb
-      path: "../data/interim/analytics.duckdb"
+      path: "{{ env_var('YCGAP_DUCKDB', '../data/interim/analytics.duckdb') }}"
       threads: 4

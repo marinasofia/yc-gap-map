@@ -2,32 +2,38 @@ version: 2
 
 sources:
   - name: pipeline
-    description: Files written by the Python pipeline (steps 02 to 06) and the hand made label files. Paths are relative to analytics/.
+    description: Files written by the Python pipeline (steps 02 to 06) and the request list. Paths are relative to analytics/; the vars interim_dir and rfs_path point them elsewhere, which CI uses to build on synthetic fixtures.
     tables:
       - name: companies
         description: Cleaned YC companies, one row per company (02_clean.py).
+        # The monthly refresh should keep this under a month old; two months means it stopped.
+        config:
+          loaded_at_field: fetched_at
+          freshness:
+            warn_after: {count: 35, period: day}
+            error_after: {count: 60, period: day}
         meta:
-          external_location: "read_parquet('../data/interim/companies.parquet')"
+          external_location: "read_parquet('{{ var('interim_dir', '../data/interim') }}/companies.parquet')"
         columns:
           - name: slug
             data_tests: [unique, not_null]
       - name: clusters
         description: Map position and HDBSCAN cluster per company (04_cluster.py). Cluster -1 is noise.
         meta:
-          external_location: "read_parquet('../data/interim/clusters.parquet')"
+          external_location: "read_parquet('{{ var('interim_dir', '../data/interim') }}/clusters.parquet')"
       - name: cluster_labels
         description: Cluster names and descriptions (data/labels/clusters.json), drafted with a language model from cluster samples and matched to the current cluster ids by 06_gaps.py.
         meta:
-          external_location: "read_parquet('../data/interim/cluster_names.parquet')"
+          external_location: "read_parquet('{{ var('interim_dir', '../data/interim') }}/cluster_names.parquet')"
       - name: rfs
         description: YC Requests for Startups, collected from ycombinator.com/rfs and archived lists (data/rfs.json).
         meta:
-          external_location: "read_json('../data/rfs.json')"
+          external_location: "read_json('{{ var('rfs_path', '../data/rfs.json') }}')"
       - name: rfs_matches
         description: Every company and RFS pair whose embedding similarity is above the match threshold (06_gaps.py).
         meta:
-          external_location: "read_parquet('../data/interim/rfs_matches.parquet')"
+          external_location: "read_parquet('{{ var('interim_dir', '../data/interim') }}/rfs_matches.parquet')"
       - name: gaps_computed
         description: Gap and momentum results computed in Python (06_gaps.py). Used to reconcile dbt marts against the map.
         meta:
-          external_location: "read_json('../data/interim/gaps_computed.json')"
+          external_location: "read_json('{{ var('interim_dir', '../data/interim') }}/gaps_computed.json')"

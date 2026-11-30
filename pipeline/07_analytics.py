@@ -1,6 +1,7 @@
 """Run the dbt project on DuckDB and export the marts as JSON for the metrics page.
 
 1. dbt build: staging, intermediate and mart models plus every test. Any failing test stops the run.
+   Then dbt source freshness: the snapshot must be under 60 days old.
 2. dbt docs generate --static: one self contained HTML file, copied to the site.
 3. Write site/public/data/metrics.json from the marts.
 
@@ -41,7 +42,8 @@ def dbt(args: list[str], log) -> None:
     cmd = [str(exe), *args, "--profiles-dir", ".", "--no-use-colors"]
     log.info("dbt %s", " ".join(args[:1]))
     res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True)
-    tail = [ln for ln in res.stdout.splitlines() if "Done." in ln or "FAIL" in ln or "ERROR" in ln]
+    keep = ("Done.", "FAIL", "ERROR", "WARN", "freshness of")
+    tail = [ln for ln in res.stdout.splitlines() if any(k in ln for k in keep)]
     for line in tail:
         log.info("  %s", line.split("  ", 1)[-1].strip())
     if res.returncode != 0:
@@ -143,6 +145,8 @@ def main() -> None:
     v = json.dumps(dbt_vars(cfg))
     dbt(["build", "--vars", v], log)
     dbt_counts = counts(log)
+    # Warns after 35 days without a refresh and fails after 60 (see _sources.yml).
+    dbt(["source", "freshness"], log)
     dbt(["docs", "generate", "--static", "--vars", v], log)
     site = path(cfg, "site_data_dir")
     docs_dir = site.parent / "dbt-docs"

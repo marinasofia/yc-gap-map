@@ -34,7 +34,7 @@ summary as (
         max(batch_year)                                         as last_year,
         list(companies order by batch_year)                     as counts,
         list(round(share_of_year, 4) order by batch_year)       as shares,
-        sum(companies)                                          as window_companies,
+        sum(companies)::bigint                                  as window_companies,
         arg_min(share_of_year, batch_year)                      as first_share,
         arg_max(share_of_year, batch_year)                      as last_share
     from window_counts

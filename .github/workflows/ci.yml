@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   python:
-    name: Lint, tests, dbt parse
+    name: Lint, tests, dbt build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,14 +26,16 @@ jobs:
         run: uv sync --frozen --no-default-groups --group dev
       - name: Ruff
         run: |
-          uv run ruff check pipeline tests
-          uv run ruff format --check pipeline tests
+          uv run ruff check pipeline tests analytics/fixtures
+          uv run ruff format --check pipeline tests analytics/fixtures
       - name: Unit and consistency tests
         run: uv run pytest
-      - name: dbt parse
-        run: |
-          mkdir -p data/interim
-          cd analytics && uv run dbt parse --profiles-dir .
+      # Real data is not committed, so the full dbt build (every model, contract and test)
+      # runs on a small synthetic dataset with the same shape.
+      - name: dbt build on synthetic fixtures
+        env:
+          FIXTURE_DB: ${{ runner.temp }}/fixtures.duckdb
+        run: make dbt-fixtures
 
   site:
     name: Site type check and build

@@ -110,7 +110,8 @@ A static TypeScript and Canvas app with no backend, hosted on GitHub Pages. The 
 ## 3. Validation
 
 - **Pipeline:** each step fails loudly on unexpected input (unknown status, unparseable batch, mismatched row counts).
-- **dbt:** 87 data tests on every build.
+- **dbt:** 87 data tests on every build. The six marts the site reads have enforced contracts, so a dropped, renamed or retyped column fails the build. A freshness check warns when the snapshot is over 35 days old and fails after 60.
+- **CI without real data:** raw and interim data are not committed, so CI generates a small synthetic dataset with the same shape (`analytics/fixtures/make_fixtures.py`) and runs the full dbt build on it: every model, contract and test, including the reconciliation tests, whose expected values come from the pipeline's own functions. The fixture covers every case the marts handle: rising, steady and cooling clusters, and covered, thin, unanswered and too new requests.
 - **Python:** pytest covers batch parsing, URL sanitizing, label validation, config to dbt parameter passing, and consistency between every site JSON file.
 - **Review:** gap candidates are read before labeling, and each label records whether the candidate was kept, so dropped candidates stay visible in git.
 
