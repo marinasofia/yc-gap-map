@@ -45,6 +45,29 @@
         </details>
       </section>
 
+      <section class="panel-block">
+        <h2>Time to shutdown</h2>
+        <p class="sub" id="surv-sub">Share of companies not yet shut down at each age since their batch.</p>
+        <div class="chart" id="surv-chart"></div>
+        <p class="note" id="surv-note"></p>
+        <div class="two-col inner">
+          <div>
+            <h3>Shutdowns per year, by age and era</h3>
+            <p class="sub">Each era is only observed at the ages it reached during the window, so eras are compared within a row.</p>
+            <div class="table-wrap"><table id="hazard"></table></div>
+          </div>
+          <div>
+            <h3>Shutdown risk by industry</h3>
+            <p class="sub" id="cox-sub">Cox model hazard ratios against B2B companies of the same age.</p>
+            <div class="table-wrap"><table id="cox"></table></div>
+          </div>
+        </div>
+        <details class="table-view">
+          <summary>Show curve as table</summary>
+          <div class="table-wrap"><table id="surv-table"></table></div>
+        </details>
+      </section>
+
       <div class="two-col">
         <section class="panel-block">
           <h2>Fastest rising sectors</h2>

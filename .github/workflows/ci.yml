@@ -21,16 +21,16 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
-      # Core and dev only: the tests do not need the embedding or clustering stack.
+      # Core, dev and stats: the tests and the survival check do not need the embedding or clustering stack.
       - name: Install
-        run: uv sync --frozen --no-default-groups --group dev
+        run: uv sync --frozen --no-default-groups --group dev --group stats
       - name: Ruff
         run: |
           uv run ruff check pipeline tests analytics/fixtures
           uv run ruff format --check pipeline tests analytics/fixtures
       - name: Unit and consistency tests
         run: uv run pytest
-      # Real data is not committed, so the full dbt build (every model, contract and test)
+      # Raw and interim data are not committed, so the full dbt build (every model, contract and test)
       # runs on a small synthetic dataset with the same shape.
       - name: dbt build on synthetic fixtures
         env:

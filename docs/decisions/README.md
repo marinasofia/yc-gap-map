@@ -11,3 +11,4 @@ Short records of the choices that shape this project: the context, the decision,
 | [0005](0005-label-matching.md) | Labels follow clusters by sample company overlap | Accepted |
 | [0006](0006-mature-cohorts.md) | Failure rates use mature cohorts only | Accepted |
 | [0007](0007-status-snapshots.md) | Commit a status snapshot on every run | Accepted |
+| [0008](0008-survival-from-git-history.md) | Survival analysis from status history rebuilt out of the upstream git history | Accepted |

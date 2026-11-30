@@ -43,3 +43,12 @@ models:
         data_tests:
           - between:
               arguments: {min_value: 0, max_value: 1}
+
+  - name: int_status_changes
+    description: Every observed status change between two consecutive snapshots of a company, dated to the midpoint of the gap.
+    columns:
+      - name: slug
+        data_tests: [not_null]
+      - name: changed_on_estimate
+        description: Midpoint between the last snapshot with the old status and the first with the new one.
+        data_tests: [not_null]

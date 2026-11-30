@@ -3,7 +3,9 @@
 1. dbt build: staging, intermediate and mart models plus every test. Any failing test stops the run.
    Then dbt source freshness: the snapshot must be under 60 days old.
 2. dbt docs generate --static: one self contained HTML file, copied to the site.
-3. Write site/public/data/metrics.json from the marts.
+3. Survival models (survival.py): checks the dbt Kaplan Meier curve against lifelines and
+   fits a Cox model of time to shutdown.
+4. Write site/public/data/metrics.json from the marts and the survival results.
 
 Momentum and RFS settings come from config.yaml, so dbt and 06_gaps.py use the same rules.
 """
@@ -18,6 +20,7 @@ import time
 from pathlib import Path
 
 import duckdb
+import survival
 
 from common import ROOT, get_logger, latest_raw, load_config, path
 
@@ -122,6 +125,14 @@ def export(db: Path, dbt_counts: dict, cfg: dict) -> dict:
                        early_failure_rate, median_dead_batch_year, funded_last_3_years, trend, failure_rank, is_ranked
                 from mart_cluster_outcomes order by cluster_id""",
             ),
+            "hazard": rows(
+                con,
+                """
+                select group_type, group_name, age_band, years_at_risk, shutdowns, acquisitions,
+                       shutdown_rate, acquisition_rate
+                from mart_shutdown_hazard where is_reliable and group_type in ('all', 'era')
+                order by group_type, group_name, band_order""",
+            ),
             "rfs": {
                 "coverage": rows(con, "select coverage, count(*) as requests from mart_rfs_coverage group by 1 order by 2 desc"),
                 "unanswered": rows(
@@ -152,7 +163,9 @@ def main() -> None:
     docs_dir = site.parent / "dbt-docs"
     docs_dir.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(PROJECT / "target" / "static_index.html", docs_dir / "index.html")
-    metrics = export(path(cfg, "interim_dir") / "analytics.duckdb", dbt_counts, cfg)
+    db = path(cfg, "interim_dir") / "analytics.duckdb"
+    metrics = export(db, dbt_counts, cfg)
+    metrics["survival"] = survival.run(db, log)
     out = site / "metrics.json"
     out.write_text(json.dumps(metrics, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log.info(

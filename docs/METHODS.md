@@ -84,9 +84,9 @@ A dbt project on DuckDB, both local and free. Sources are read straight from the
 |---|---|---|
 | Staging | `stg_companies`, `stg_cluster_assignments`, `stg_cluster_labels`, `stg_rfs`, `stg_rfs_matches`, `stg_python_momentum`, `stg_python_rfs` | One model per source: rename, cast, split industries. |
 | Intermediate | `int_companies_enriched`, `int_cluster_year_counts` | Join companies to clusters, add outcome flags and cohort age, densify cluster by year counts. |
-| Marts | `mart_cohort_survival`, `mart_industry_outcomes`, `mart_cluster_outcomes`, `mart_cluster_momentum`, `mart_rfs_coverage`, `mart_kpis` | The tables the metrics page and the map read. |
+| Marts | `mart_cohort_survival`, `mart_industry_outcomes`, `mart_cluster_outcomes`, `mart_cluster_momentum`, `mart_rfs_coverage`, `mart_kpis`, `mart_survival_spells`, `mart_survival_curve`, `mart_shutdown_hazard` | The tables the metrics page and the map read. |
 
-15 models and 87 tests. Tests cover keys (unique, not null), allowed values for status, season, trend and coverage, foreign keys between models, value ranges for every rate, and these project specific checks:
+20 models and 111 tests. Tests cover keys (unique, not null), allowed values for status, season, trend and coverage, foreign keys between models, value ranges for every rate, and these project specific checks:
 
 - Every cohort's status shares sum to 1, and the cohort mart accounts for every source company.
 - **Reconciliation:** momentum labels and RFS match counts computed in dbt must equal the ones Python computed for the map. Both use the same parameters, passed from `config.yaml` as dbt vars. The test was checked by changing a parameter and confirming that it fails.
@@ -104,13 +104,26 @@ A dbt project on DuckDB, both local and free. Sources are read straight from the
 | Sector | Sub industry from yc-oss, or the top level industry when there is none | Top level industries (B2B, Consumer) are too broad to compare. |
 | Ranking | Sectors and clusters with fewer than 30 mature companies are not ranked | Small groups produce extreme rates by chance. |
 
-### 2.9 Site (`site/`)
+### 2.9 Survival analysis (`backfill_status_history.py`, survival marts, `survival.py`)
+The source has only current status, but its repository commits the full company list almost daily since August 2024. The backfill takes the first commit of each month (25 snapshots, plus one per pipeline run) in the same format as the pipeline's own snapshots ([decision 0008](decisions/0008-survival-from-git-history.md)).
+
+| Step | What it does |
+|---|---|
+| `int_status_changes` | Every status change between consecutive snapshots, dated to the midpoint of the gap. |
+| `mart_survival_spells` | One row per company that was Active when first seen (4,794). Time is age in months since the batch. A company enters at its age when tracking began (late entry); companies that left before August 2024 are excluded. The first change ends the spell: Inactive is a shutdown (330), Acquired or Public a competing exit (266), the rest are censored. |
+| `mart_survival_curve` | Kaplan Meier curve of time to shutdown with a Greenwood 95% interval on the log minus log scale, computed in SQL. |
+| `mart_shutdown_hazard` | Shutdowns and acquisitions per company year at risk by age band, for all companies, each era and each sector. |
+| `survival.py` | Refits the curve in lifelines and stops the run if the SQL differs by more than 1e-6. Fits a Cox model by industry with late entry, and checks proportional hazards by refitting before and after age 5. |
+
+Results: 21% of companies shut down within 5 years and 35% within 10 (95% interval 31% to 38%), if the 2024 to 2026 rates held at every age. Shutdown risk peaks at about 6% a year between ages 2 and 5 and falls below 1% after 12. Consumer companies shut down 1.43 times as often as B2B companies of the same age (95% interval 1.04 to 1.97); Healthcare, Industrials and Fintech about half to two thirds as often. Concordance is 0.57, so industry explains little of who shuts down.
+
+### 2.10 Site (`site/`)
 A static TypeScript and Canvas app with no backend, hosted on GitHub Pages. The map draws all companies on one canvas with color batching for speed. Filters, the inspector and the charts share one state, so clicking a chart bar or a table row filters the map, and the overview numbers recompute in the browser with the same definitions as the dbt marts. All data text is inserted with `textContent`, website URLs are validated in the pipeline and again in the browser, and a strict Content Security Policy blocks inline and third party scripts.
 
 ## 3. Validation
 
 - **Pipeline:** each step fails loudly on unexpected input (unknown status, unparseable batch, mismatched row counts).
-- **dbt:** 87 data tests on every build. The six marts the site reads have enforced contracts, so a dropped, renamed or retyped column fails the build. A freshness check warns when the snapshot is over 35 days old and fails after 60.
+- **dbt:** 111 data tests on every build. The nine marts the site reads have enforced contracts, so a dropped, renamed or retyped column fails the build. A freshness check warns when the snapshot is over 35 days old and fails after 60.
 - **CI without real data:** raw and interim data are not committed, so CI generates a small synthetic dataset with the same shape (`analytics/fixtures/make_fixtures.py`) and runs the full dbt build on it: every model, contract and test, including the reconciliation tests, whose expected values come from the pipeline's own functions. The fixture covers every case the marts handle: rising, steady and cooling clusters, and covered, thin, unanswered and too new requests.
 - **Python:** pytest covers batch parsing, URL sanitizing, label validation, config to dbt parameter passing, and consistency between every site JSON file.
 - **Review:** gap candidates are read before labeling, and each label records whether the candidate was kept, so dropped candidates stay visible in git.
@@ -118,7 +131,7 @@ A static TypeScript and Canvas app with no backend, hosted on GitHub Pages. The 
 ## 4. Limitations
 
 1. Descriptions are self reported and often outdated for dead companies.
-2. Status has no dates, so true survival curves are not possible from one snapshot. Monthly snapshots are being collected to fix this.
+2. Status history starts in August 2024. The survival curve assumes the 2024 to 2026 shutdown rates apply at every age, change dates are accurate to about a month (February to May 2026 has no snapshots), and a status change in YC's directory can lag the real shutdown.
 3. An embedding captures wording, not business model. Two companies can be close because they describe themselves alike.
 4. A gap can be empty because the idea is bad, not because nobody noticed it.
 5. Only YC companies count. A request YC calls unanswered may be well served outside YC.

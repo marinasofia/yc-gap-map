@@ -141,3 +141,22 @@ models:
     columns:
       - name: rfs_id
         data_tests: [unique, not_null]
+
+  - name: stg_status_snapshots
+    description: Status of every company in every monthly snapshot, with the snapshot date taken from the file name.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["slug", "snapshot_date"]
+    columns:
+      - name: slug
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Active", "Acquired", "Public", "Inactive"]
+      - name: snapshot_date
+        description: Date of the upstream commit (backfilled months) or of the pipeline download.
+        data_tests: [not_null]

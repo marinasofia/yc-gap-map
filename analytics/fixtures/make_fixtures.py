@@ -84,6 +84,30 @@ def companies(rng: random.Random) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+SNAPSHOT_DATES = ["2025-09-01", "2026-03-01", f"{AS_OF_YEAR}-11-10"]
+
+
+def snapshots(df: pd.DataFrame, rng: random.Random) -> dict[str, pd.DataFrame]:
+    """Monthly status snapshots ending in today's status, so the survival marts have spells.
+
+    About half the companies that are no longer Active were still Active in earlier
+    snapshots and change status at the second or third one. Companies whose batch starts
+    after a snapshot date are missing from it, like the real directory.
+    """
+    change_at = {}
+    for row in df.itertuples():
+        if row.status != "Active" and rng.random() < 0.5:
+            change_at[row.slug] = rng.choice([1, 2])
+    out = {}
+    for k, day in enumerate(SNAPSHOT_DATES):
+        listed = df[df["batch_date"] <= pd.Timestamp(day) + pd.Timedelta(days=90)]
+        status = [
+            "Active" if k < change_at.get(slug, 0) else st for slug, st in zip(listed["slug"], listed["status"], strict=True)
+        ]
+        out[day] = pd.DataFrame({"slug": listed["slug"], "batch_short": listed["batch_short"], "status": status})
+    return out
+
+
 def requests() -> list[dict]:
     # Covered, unanswered, covered recently, thin (two answers), and too new to judge.
     return [
@@ -202,6 +226,11 @@ def main() -> None:
     pd.DataFrame(
         [{"cluster": c, "name": n, "description": f"{n}, a made up cluster for tests."} for c, n, _, _ in CLUSTERS]
     ).to_parquet(out_dir / "cluster_names.parquet", index=False)
+
+    snap_dir = out_dir / "snapshots"
+    snap_dir.mkdir(exist_ok=True)
+    for day, snap in snapshots(df, rng).items():
+        snap.sort_values("slug").to_csv(snap_dir / f"statuses_{day}.csv", index=False, lineterminator="\n")
 
     reqs = requests()
     (out_dir / "rfs.json").write_text(

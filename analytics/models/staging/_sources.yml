@@ -33,6 +33,10 @@ sources:
         description: Every company and RFS pair whose embedding similarity is above the match threshold (06_gaps.py).
         meta:
           external_location: "read_parquet('{{ var('interim_dir', '../data/interim') }}/rfs_matches.parquet')"
+      - name: status_snapshots
+        description: Monthly status of every company, one CSV per snapshot date (data/snapshots). Files from August 2024 to October 2026 were rebuilt from the upstream repository's git history by pipeline/backfill_status_history.py; every pipeline run adds one more.
+        meta:
+          external_location: "read_csv('{{ var('snapshots_dir', '../data/snapshots') }}/statuses_*.csv', filename = true, all_varchar = true)"
       - name: gaps_computed
         description: Gap and momentum results computed in Python (06_gaps.py). Used to reconcile dbt marts against the map.
         meta:

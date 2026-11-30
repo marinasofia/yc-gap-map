@@ -4,7 +4,7 @@
 import "./style.css";
 import "./metrics.css";
 import { STATUS_COLORS } from "./colors";
-import { loadMetrics, type Cohort, type Dying, type Metrics, type Trend } from "./metrics-data";
+import { loadMetrics, type Cohort, type CurvePoint, type Dying, type Metrics, type Survival, type Trend } from "./metrics-data";
 
 const SVG = "http://www.w3.org/2000/svg";
 const STACK: (keyof Cohort & ("active" | "acquired" | "public" | "inactive"))[] = ["active", "acquired", "public", "inactive"];
@@ -225,6 +225,111 @@ function dyingTable(m: Metrics, mode: "sectors" | "clusters"): void {
     [2, 3, 4, 5, 6, 7]);
 }
 
+/** Survival curve with its 95 percent interval as a band, plus a crosshair tooltip. */
+function survivalChart(curve: CurvePoint[]): void {
+  const box = $("surv-chart");
+  const W = Math.max(300, box.clientWidth);
+  const H = W < 560 ? 220 : 260;
+  const m = { top: 10, right: 12, bottom: 30, left: 40 };
+  const iw = W - m.left - m.right;
+  const ih = H - m.top - m.bottom;
+  const maxYears = curve[curve.length - 1].years;
+  const lo = Math.max(0, Math.floor(Math.min(...curve.map((p) => p.lower)) * 10) / 10 - 0.1);
+  const x = (years: number) => m.left + (years / maxYears) * iw;
+  const y = (s: number) => m.top + ih * (1 - (s - lo) / (1 - lo));
+
+  const root = svg("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": "Line chart: share of companies not yet shut down by years since batch, with a 95 percent interval" });
+  for (let t = lo; t <= 1.0001; t += 0.1) {
+    const yy = y(t);
+    root.append(svg("line", { x1: m.left, x2: W - m.right, y1: yy, y2: yy, class: Math.abs(t - lo) < 1e-6 ? "axis" : "grid" }));
+    const lab = svg("text", { x: m.left - 8, y: yy + 4, "text-anchor": "end", class: "tick" });
+    lab.textContent = `${Math.round(t * 100)}%`;
+    root.append(lab);
+  }
+  const step = iw / maxYears < 30 ? 3 : 1;
+  for (let yr = 0; yr <= maxYears; yr += step) {
+    const lab = svg("text", { x: x(yr), y: H - 10, "text-anchor": "middle", class: "tick" });
+    lab.textContent = yr === 0 ? "batch" : `${yr}y`;
+    root.append(lab);
+  }
+  const band = curve.map((p) => `${x(p.years)},${y(p.upper)}`).join(" ") + " " +
+    [...curve].reverse().map((p) => `${x(p.years)},${y(p.lower)}`).join(" ");
+  root.append(svg("polygon", { points: band, class: "surv-band" }));
+  root.append(svg("polyline", { points: curve.map((p) => `${x(p.years)},${y(p.survival)}`).join(" "), class: "surv-line" }));
+
+  const cross = svg("line", { y1: m.top, y2: m.top + ih, class: "crosshair", visibility: "hidden" });
+  const dot = svg("circle", { r: 4.5, class: "surv-dot", visibility: "hidden" });
+  root.append(cross, dot);
+  const hit = svg("rect", { x: m.left, y: m.top, width: iw, height: ih, class: "hit" });
+  hit.addEventListener("pointermove", (e: PointerEvent) => {
+    const rect = root.getBoundingClientRect();
+    const yr = Math.round(((e.clientX - rect.left - m.left) / iw) * maxYears);
+    const p = curve[Math.max(0, Math.min(curve.length - 1, yr))];
+    for (const a of [cross, dot]) a.setAttribute("visibility", "visible");
+    cross.setAttribute("x1", String(x(p.years)));
+    cross.setAttribute("x2", String(x(p.years)));
+    dot.setAttribute("cx", String(x(p.years)));
+    dot.setAttribute("cy", String(y(p.survival)));
+    const head = el("strong", p.years === 0 ? "At the batch" : `${p.years} years after the batch`);
+    const row = (k: string, v: string) => {
+      const r = el("div", undefined, "tip-row");
+      r.append(el("span", k), el("span", v, "tip-val"));
+      return r;
+    };
+    showTip([head, row("Not shut down", pct(p.survival, 1)), row("95% interval", `${pct(p.lower, 1)} to ${pct(p.upper, 1)}`),
+      row("Companies at risk", p.at_risk === null ? "n/a" : num(p.at_risk))], e.clientX, e.clientY);
+  });
+  hit.addEventListener("pointerleave", () => {
+    for (const a of [cross, dot]) a.setAttribute("visibility", "hidden");
+    hideTip();
+  });
+  root.append(hit);
+  box.replaceChildren(root);
+}
+
+function survivalTables(m: Metrics): void {
+  const s: Survival = m.survival;
+  const at = (yr: number) => s.curve.find((p) => p.years === yr);
+  const y5 = at(5), y10 = at(10);
+  $("surv-sub").textContent = `Share of companies not yet shut down at each age since their batch, from ${num(s.companies)} companies ` +
+    `tracked monthly from ${s.window.first_snapshot} to ${s.window.last_snapshot}. Acquisitions end a company's record without counting as a shutdown.`;
+  if (y5 && y10) {
+    $("surv-note").textContent = `${pct(1 - y5.survival)} shut down within 5 years and ${pct(1 - y10.survival)} within 10 ` +
+      `(95% interval ${pct(1 - y10.upper)} to ${pct(1 - y10.lower)}), if the shutdown rates seen in this window held at every age. ` +
+      `Kaplan Meier with late entry: a 2015 company joins the risk set at age 9, when tracking began.`;
+  }
+
+  // Age bands as rows, eras as columns; blank where an era was never that age in the window.
+  const all = m.hazard.filter((h) => h.group_type === "all");
+  const eras = [...new Set(m.hazard.filter((h) => h.group_type === "era").map((h) => h.group_name))].sort();
+  const cell = (era: string, band: string) => {
+    const h = m.hazard.find((r) => r.group_type === "era" && r.group_name === era && r.age_band === band);
+    return h ? pct(h.shutdown_rate, 1) : "";
+  };
+  table("hazard", ["Age (years)", "All", ...eras.map((e) => e.replace(" and later", "+").replace(" to ", " to "))],
+    all.map((h) => [h.age_band, pct(h.shutdown_rate, 1), ...eras.map((e) => cell(e, h.age_band))]),
+    [1, ...eras.map((_, i) => i + 2)]);
+
+  const c = s.cox;
+  $("cox-sub").textContent = `Hazard ratio of shutdown against ${c.reference} companies of the same age (Cox model, ${num(c.shutdowns)} shutdowns). ` +
+    `Above 1 means riskier; * marks an interval that excludes 1. Concordance ${c.concordance.toFixed(2)}: industry explains only a little of who shuts down.`;
+  const terms = [...c.terms].sort((a, b) => b.hazard_ratio - a.hazard_ratio);
+  table("cox", ["Industry", "Hazard ratio", "95% interval", "Under 5y", "5y and older"],
+    terms.map((t) => {
+      const name = el("span", t.level);
+      if (t.lower > 1 || t.upper < 1) name.append(el("span", " *", "sig"));
+      return [name, `${t.hazard_ratio.toFixed(2)}x`, `${t.lower.toFixed(2)} to ${t.upper.toFixed(2)}`,
+        `${t.hazard_ratio_under_5.toFixed(2)}x`, `${t.hazard_ratio_5_plus.toFixed(2)}x`];
+    }),
+    [1, 2, 3, 4]);
+
+  table("surv-table", ["Years since batch", "Not shut down", "95% interval", "Companies at risk"],
+    s.curve.map((p) => [String(p.years), pct(p.survival, 1), `${pct(p.lower, 1)} to ${pct(p.upper, 1)}`,
+      p.at_risk === null ? "n/a" : num(p.at_risk)]),
+    [1, 2, 3]);
+}
+
 function setup(m: Metrics): void {
   const k = m.kpis;
   const matureTo = k.as_of_year - k.mature_cohort_years;
@@ -234,10 +339,15 @@ function setup(m: Metrics): void {
   legend();
   cohortChart(m.cohorts);
   cohortTable(m.cohorts);
+  survivalChart(m.survival.curve);
+  survivalTables(m);
   let resizeTimer = 0;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => cohortChart(m.cohorts), 120);
+    resizeTimer = window.setTimeout(() => {
+      cohortChart(m.cohorts);
+      survivalChart(m.survival.curve);
+    }, 120);
   });
 
   const r0 = m.rising[0];

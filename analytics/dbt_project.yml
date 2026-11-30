@@ -29,6 +29,8 @@ vars:
   momentum_min_companies: 15
   rfs_min_batches_since: 3
   rfs_thin_max_matches: 5
+  # Life table cells with fewer years at risk than this are marked unreliable.
+  min_hazard_years: 100
 
 models:
   yc_gap_map:

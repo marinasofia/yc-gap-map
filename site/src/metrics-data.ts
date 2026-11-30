@@ -59,6 +59,44 @@ export interface Rfs {
   matches_after: number;
 }
 
+export interface CurvePoint {
+  years: number;
+  survival: number;
+  lower: number;
+  upper: number;
+  at_risk: number | null;
+}
+
+export interface HazardRow {
+  group_type: "all" | "era";
+  group_name: string;
+  age_band: string;
+  years_at_risk: number;
+  shutdowns: number;
+  acquisitions: number;
+  shutdown_rate: number;
+  acquisition_rate: number;
+}
+
+export interface CoxTerm {
+  term: string;
+  level: string;
+  hazard_ratio: number;
+  lower: number;
+  upper: number;
+  p: number;
+  hazard_ratio_under_5: number;
+  hazard_ratio_5_plus: number;
+}
+
+export interface Survival {
+  window: { first_snapshot: string; last_snapshot: string };
+  companies: number;
+  outcomes: Record<string, number>;
+  curve: CurvePoint[];
+  cox: { reference: string; companies: number; shutdowns: number; concordance: number; terms: CoxTerm[]; pooled_industries: string[] };
+}
+
 export interface Metrics {
   kpis: Kpis;
   dbt: { models: number; tests: number };
@@ -67,6 +105,8 @@ export interface Metrics {
   cooling: Trend[];
   dying_sectors: Dying[];
   dying_clusters: Dying[];
+  hazard: HazardRow[];
+  survival: Survival;
   rfs: { coverage: { coverage: string; requests: number }[]; unanswered: Rfs[] };
 }
 

@@ -298,3 +298,129 @@ models:
   config:
     contract:
       enforced: true
+- name: mart_survival_spells
+  description: One row per company that was Active in its first status snapshot, with its time at risk in months since the
+    batch started. The input to every survival model. Companies that left before August 2024 are excluded (left truncation).
+  columns:
+  - name: slug
+    data_type: varchar
+    data_tests:
+    - unique
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_companies')
+          field: slug
+  - name: cluster_id
+    data_type: integer
+  - name: cluster_name
+    data_type: varchar
+  - name: sector
+    data_type: varchar
+    description: Sub industry when given, otherwise the top level industry.
+  - name: industry
+    data_type: varchar
+  - name: batch_year
+    data_type: integer
+  - name: era
+    data_type: varchar
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: ["2005 to 2011", "2012 to 2015", "2016 to 2019", "2020 to 2022", "2023 and later"]
+  - name: team_size
+    data_type: integer
+  - name: batch_date
+    data_type: date
+  - name: entry_date
+    data_type: date
+    description: When observation starts, the later of the first snapshot and the batch start.
+  - name: end_date
+    data_type: date
+    description: Estimated date of the first status change, or the last snapshot when still Active.
+  - name: outcome
+    data_type: varchar
+    description: Status the company changed to first, or Censored when still Active.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values: ["Inactive", "Acquired", "Public", "Censored"]
+  - name: is_shutdown
+    data_type: boolean
+  - name: entry_months
+    data_type: double
+    description: Age in months when observation starts.
+    data_tests:
+    - not_null
+    - between:
+        arguments: {min_value: 0, max_value: 300}
+  - name: exit_months
+    data_type: double
+    description: Age in months when the spell ends. Always later than entry_months.
+    data_tests: [not_null]
+- name: mart_survival_curve
+  description: Kaplan Meier curve of time to shutdown with late entry, one row per shutdown time. A synthetic cohort built
+    from the shutdown rates seen since August 2024. Checked against lifelines on every run.
+  columns:
+  - name: months
+    data_type: double
+    description: Company age in months.
+    data_tests: [unique, not_null]
+  - name: shutdowns
+    data_type: bigint
+  - name: at_risk
+    data_type: bigint
+    description: Companies observed and still Active at this age.
+  - name: survival
+    data_type: double
+    description: Share of companies still not shut down at this age.
+    data_tests:
+    - not_null
+    - between:
+        arguments: {min_value: 0, max_value: 1}
+  - name: ci_lower
+    data_type: double
+    description: Lower end of the 95 percent interval (Greenwood, log minus log scale).
+  - name: ci_upper
+    data_type: double
+    description: Upper end of the 95 percent interval.
+- name: mart_shutdown_hazard
+  description: Life table of annual shutdown and acquisition rates by company age band, for all companies, each era and each
+    sector. Groups are compared at the same ages, so age does not confound the comparison.
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns: ["group_type", "group_name", "age_band"]
+  columns:
+  - name: group_type
+    data_type: varchar
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: ["all", "era", "sector"]
+  - name: group_name
+    data_type: varchar
+  - name: band_order
+    data_type: integer
+  - name: age_band
+    data_type: varchar
+    description: Company age in years.
+  - name: companies
+    data_type: bigint
+    description: Companies observed at some point in this age band.
+  - name: years_at_risk
+    data_type: double
+  - name: shutdowns
+    data_type: bigint
+  - name: acquisitions
+    data_type: bigint
+  - name: shutdown_rate
+    data_type: double
+    description: Shutdowns per company year at risk.
+  - name: acquisition_rate
+    data_type: double
+    description: Acquisitions per company year at risk.
+  - name: is_reliable
+    data_type: boolean
+    description: At least min_hazard_years company years at risk.

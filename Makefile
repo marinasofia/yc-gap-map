@@ -4,7 +4,7 @@
 
 DBT := cd analytics && uv run dbt
 PY_DIRS := pipeline tests analytics/fixtures
-FIXTURE_VARS := '{interim_dir: fixtures/data, rfs_path: fixtures/data/rfs.json, as_of_year: 2026}'
+FIXTURE_VARS := '{interim_dir: fixtures/data, rfs_path: fixtures/data/rfs.json, snapshots_dir: fixtures/data/snapshots, as_of_year: 2026}'
 # DuckDB file for the synthetic build only, relative to analytics/. CI points it at a temp folder.
 FIXTURE_DB ?= fixtures/fixtures.duckdb
 
@@ -33,6 +33,7 @@ test: ## Unit and consistency tests
 dbt-fixtures: ## Build every dbt model, contract and test on synthetic data (what CI runs)
 	uv run python analytics/fixtures/make_fixtures.py
 	cd analytics && YCGAP_DUCKDB=$(FIXTURE_DB) uv run dbt build --profiles-dir . --vars $(FIXTURE_VARS)
+	cd analytics && uv run python ../pipeline/survival.py $(FIXTURE_DB)
 
 lint: ## Lint and format checks for Python
 	uv run ruff check $(PY_DIRS)

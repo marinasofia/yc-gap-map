@@ -30,10 +30,14 @@ notebooks = [
     "matplotlib>=3.9",
     "nbconvert>=7",
 ]
+# Survival analysis (pipeline/survival.py, run by 07_analytics.py): Kaplan Meier and Cox models.
+stats = [
+    "lifelines>=0.30.0",
+]
 
 [tool.uv]
 package = false
-default-groups = ["ml", "dev", "notebooks"]
+default-groups = ["ml", "dev", "notebooks", "stats"]
 
 # CPU wheels for torch on Linux (CI and the monthly refresh): the default Linux wheel
 # pulls several GB of CUDA libraries that a CPU only runner never uses.
