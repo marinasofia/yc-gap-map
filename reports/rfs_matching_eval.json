@@ -1,0 +1,227 @@
+{
+ "model": "sentence-transformers/all-MiniLM-L6-v2",
+ "labeled_pairs": 180,
+ "positives": 22,
+ "current_threshold": 0.45,
+ "best_f1_threshold": 0.35,
+ "note": "Recall is among pairs with similarity of at least 0.2.",
+ "bands": [
+  {
+   "low": 0.2,
+   "high": 0.25,
+   "pairs_in_population": 148304,
+   "labeled": 18,
+   "positives": 0,
+   "positive_rate": 0.0
+  },
+  {
+   "low": 0.25,
+   "high": 0.3,
+   "pairs_in_population": 113662,
+   "labeled": 18,
+   "positives": 0,
+   "positive_rate": 0.0
+  },
+  {
+   "low": 0.3,
+   "high": 0.35,
+   "pairs_in_population": 79701,
+   "labeled": 18,
+   "positives": 0,
+   "positive_rate": 0.0
+  },
+  {
+   "low": 0.35,
+   "high": 0.4,
+   "pairs_in_population": 51524,
+   "labeled": 18,
+   "positives": 4,
+   "positive_rate": 0.222
+  },
+  {
+   "low": 0.4,
+   "high": 0.425,
+   "pairs_in_population": 17510,
+   "labeled": 18,
+   "positives": 2,
+   "positive_rate": 0.111
+  },
+  {
+   "low": 0.425,
+   "high": 0.45,
+   "pairs_in_population": 12997,
+   "labeled": 18,
+   "positives": 1,
+   "positive_rate": 0.056
+  },
+  {
+   "low": 0.45,
+   "high": 0.475,
+   "pairs_in_population": 9420,
+   "labeled": 18,
+   "positives": 3,
+   "positive_rate": 0.167
+  },
+  {
+   "low": 0.475,
+   "high": 0.5,
+   "pairs_in_population": 6513,
+   "labeled": 18,
+   "positives": 4,
+   "positive_rate": 0.222
+  },
+  {
+   "low": 0.5,
+   "high": 0.55,
+   "pairs_in_population": 6917,
+   "labeled": 18,
+   "positives": 2,
+   "positive_rate": 0.111
+  },
+  {
+   "low": 0.55,
+   "high": 1.0,
+   "pairs_in_population": 3399,
+   "labeled": 18,
+   "positives": 6,
+   "positive_rate": 0.333
+  }
+ ],
+ "thresholds": [
+  {
+   "threshold": 0.25,
+   "precision": 0.063,
+   "precision_ci": [
+    0.031,
+    0.1
+   ],
+   "recall": 1.0,
+   "recall_ci": [
+    1.0,
+    1.0
+   ],
+   "f1": 0.119,
+   "pairs_flagged": 301643
+  },
+  {
+   "threshold": 0.3,
+   "precision": 0.101,
+   "precision_ci": [
+    0.049,
+    0.16
+   ],
+   "recall": 1.0,
+   "recall_ci": [
+    1.0,
+    1.0
+   ],
+   "f1": 0.184,
+   "pairs_flagged": 187981
+  },
+  {
+   "threshold": 0.35,
+   "precision": 0.176,
+   "precision_ci": [
+    0.086,
+    0.277
+   ],
+   "recall": 1.0,
+   "recall_ci": [
+    1.0,
+    1.0
+   ],
+   "f1": 0.299,
+   "pairs_flagged": 108280
+  },
+  {
+   "threshold": 0.4,
+   "precision": 0.134,
+   "precision_ci": [
+    0.072,
+    0.203
+   ],
+   "recall": 0.399,
+   "recall_ci": [
+    0.216,
+    0.749
+   ],
+   "f1": 0.2,
+   "pairs_flagged": 56756
+  },
+  {
+   "threshold": 0.425,
+   "precision": 0.144,
+   "precision_ci": [
+    0.077,
+    0.218
+   ],
+   "recall": 0.297,
+   "recall_ci": [
+    0.151,
+    0.591
+   ],
+   "f1": 0.194,
+   "pairs_flagged": 39246
+  },
+  {
+   "threshold": 0.45,
+   "precision": 0.187,
+   "precision_ci": [
+    0.103,
+    0.281
+   ],
+   "recall": 0.258,
+   "recall_ci": [
+    0.126,
+    0.525
+   ],
+   "f1": 0.217,
+   "pairs_flagged": 26249
+  },
+  {
+   "threshold": 0.475,
+   "precision": 0.199,
+   "precision_ci": [
+    0.099,
+    0.299
+   ],
+   "recall": 0.176,
+   "recall_ci": [
+    0.08,
+    0.365
+   ],
+   "f1": 0.187,
+   "pairs_flagged": 16829
+  },
+  {
+   "threshold": 0.5,
+   "precision": 0.184,
+   "precision_ci": [
+    0.073,
+    0.314
+   ],
+   "recall": 0.1,
+   "recall_ci": [
+    0.037,
+    0.224
+   ],
+   "f1": 0.129,
+   "pairs_flagged": 10316
+  },
+  {
+   "threshold": 0.55,
+   "precision": 0.333,
+   "precision_ci": [
+    0.111,
+    0.556
+   ],
+   "recall": 0.059,
+   "recall_ci": [
+    0.021,
+    0.138
+   ],
+   "f1": 0.101,
+   "pairs_flagged": 3399
+  }
+ ]
+}
