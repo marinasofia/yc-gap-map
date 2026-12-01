@@ -388,7 +388,7 @@ function setup(m: Metrics): void {
   credit.replaceChildren(
     document.createTextNode(`Computed by ${m.dbt.models} dbt models and checked by ${m.dbt.tests} data tests on every build. See the `),
     docs,
-    document.createTextNode(". Statuses come from YC's public directory and can lag. Independent project, not affiliated with Y Combinator."),
+    document.createTextNode(". Statuses come from YC's public directory and can lag. Market and cluster names are machine drafted. Independent project, not affiliated with Y Combinator."),
   );
 }
 

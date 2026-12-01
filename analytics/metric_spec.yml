@@ -84,3 +84,12 @@ metrics:
     value: survival.cox.concordance
     expected: [0.5, 0.8]
     decision: Holding age fixed, which industries shut down more often? The value checked here is the model's concordance.
+
+  - name: Consumer shutdown hazard vs B2B
+    definition: Cox model ratio of the shutdown rate for Consumer companies to B2B companies of the same age. B2B is the reference level, so a ratio above 1 means Consumer shuts down more often.
+    grain: the Consumer top level industry
+    filters: Industries with fewer than 5 shutdowns are pooled as Other. Consumer is the first Cox term.
+    source: survival.py, from mart_survival_spells
+    value: survival.cox.terms[0].hazard_ratio
+    expected: [1.0, 2.5]
+    decision: Do consumer startups shut down more often than B2B startups of the same age, and by how much?

@@ -17,11 +17,10 @@
 
 ## About
 
-6,331 YC companies, embedded by what they do and clustered into 63 markets. Play twenty years of batches, hover a market to see its companies, click a chart to filter the map, share any view as a link, and find three kinds of opportunity:
+6,331 YC companies, embedded by what they do and clustered into 63 markets. Play twenty years of batches, hover a market to see its companies, click a chart to filter the map, share any view as a link, and find two kinds of opportunity:
 
 - **Empty space** between related markets that nobody has built
 - **Graveyards**, where YC companies died years ago and new technology may change the outcome
-- **Unanswered requests**, ideas YC asked founders to build that no company took on
 
 ## What the data says
 
@@ -55,4 +54,4 @@ make serve   # open the map locally
 
 ## Notes
 
-Data from [yc-oss/api](https://github.com/yc-oss/api), which republishes YC's public directory (monthly status history rebuilt from its git history), and from [YC's Requests for Startups](https://www.ycombinator.com/rfs). Statuses are self reported, status history starts in August 2024, the directory has no funding data, so effects are stated in companies and rates rather than dollars, and cluster names and gap write-ups are machine drafted from the data. Independent project, not affiliated with Y Combinator. Code under the [MIT License](LICENSE).
+Data from [yc-oss/api](https://github.com/yc-oss/api), which republishes YC's public directory (monthly status history rebuilt from its git history). Statuses are self reported, status history starts in August 2024, the directory has no funding data, so effects are stated in companies and rates rather than dollars, and cluster names and gap write-ups are machine drafted from the data. Independent project, not affiliated with Y Combinator. Code under the [MIT License](LICENSE).

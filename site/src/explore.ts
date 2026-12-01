@@ -737,7 +737,7 @@ async function main(): Promise<void> {
   byId("foot").replaceChildren(
     document.createTextNode(`Shut-down and acquisition rates use companies from ${matureTo} or earlier. Data: `),
     link("https://github.com/yc-oss/api", "yc-oss"),
-    document.createTextNode(" from YC's public directory. Independent project, not affiliated with Y Combinator."),
+    document.createTextNode(" from YC's public directory. Market names are machine drafted. Independent project, not affiliated with Y Combinator."),
   );
 
   new ResizeObserver(() => {
