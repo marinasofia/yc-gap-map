@@ -29,6 +29,10 @@ sources:
         description: YC Requests for Startups, collected from ycombinator.com/rfs and archived lists (data/rfs.json).
         meta:
           external_location: "read_json('{{ var('rfs_path', '../data/rfs.json') }}')"
+      - name: rfs_reviews
+        description: Requests the matching flagged as unanswered, checked by reading their closest companies (data/labels/rfs_unanswered_review.csv). One row per company read.
+        meta:
+          external_location: "read_csv('{{ var('rfs_reviews_path', '../data/labels/rfs_unanswered_review.csv') }}', header = true, all_varchar = true)"
       - name: rfs_matches
         description: Every company and RFS pair whose embedding similarity is above the match threshold (06_gaps.py).
         meta:

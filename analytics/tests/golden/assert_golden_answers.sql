@@ -12,6 +12,8 @@
 --   The handheld request only has matches funded before it was posted: unanswered.
 --   The thin tools request has exactly two matches after posting: thin.
 --   The new request was posted in 2026: too new to judge.
+--   The reviewed gap has no matches, but the review file names one answering company: thin,
+--   not unanswered. The handheld request's review only rejects a company: still unanswered.
 with answers as (
     select 'companies' as question, (select companies::varchar from {{ ref('mart_kpis') }}) as got, '228' as expected
     union all
@@ -24,6 +26,10 @@ with answers as (
     select 'handheld request', (select coverage from {{ ref('mart_rfs_coverage') }} where rfs_id = 'fixture-handheld-dev'), 'unanswered'
     union all
     select 'thin tools matches', (select matches_after::varchar from {{ ref('mart_rfs_coverage') }} where rfs_id = 'fixture-thin-tools'), '2'
+    union all
+    select 'reviewed gap', (select coverage from {{ ref('mart_rfs_coverage') }} where rfs_id = 'fixture-reviewed-gap'), 'thin'
+    union all
+    select 'reviewed gap answers', (select reviewed_answers::varchar from {{ ref('mart_rfs_coverage') }} where rfs_id = 'fixture-reviewed-gap'), '1'
     union all
     select 'new request', (select coverage from {{ ref('mart_rfs_coverage') }} where rfs_id = 'fixture-new-idea'), 'too new'
 )

@@ -109,7 +109,8 @@ def snapshots(df: pd.DataFrame, rng: random.Random) -> dict[str, pd.DataFrame]:
 
 
 def requests() -> list[dict]:
-    # Covered, unanswered, covered recently, thin (two answers), and too new to judge.
+    # Covered, unanswered, covered recently, thin (two answers), no matches but one answer found
+    # on review, and too new to judge.
     return [
         {
             "id": "fixture-payments-rails",
@@ -142,6 +143,14 @@ def requests() -> list[dict]:
             "posted": "2020-01",
             "date_basis": "synthetic",
             "first_batch": "W20",
+        },
+        {
+            "id": "fixture-reviewed-gap",
+            "title": "Synthetic Reviewed Gap",
+            "list": "Synthetic 2018",
+            "posted": "2018-01",
+            "date_basis": "synthetic",
+            "first_batch": "W18",
         },
         {
             "id": "fixture-new-idea",
@@ -233,6 +242,15 @@ def main() -> None:
         snap.sort_values("slug").to_csv(snap_dir / f"statuses_{day}.csv", index=False, lineterminator="\n")
 
     reqs = requests()
+    # Review file: the reviewed gap has one answering company the matching missed, plus a
+    # company read and rejected for the unanswered handheld request.
+    answer = df[(df["batch_year"] >= 2019)].iloc[0]["slug"]
+    pd.DataFrame(
+        [
+            {"rfs_id": "fixture-reviewed-gap", "slug": answer, "answers_request": 1, "note": "synthetic answer"},
+            {"rfs_id": "fixture-handheld-dev", "slug": df.iloc[-2]["slug"], "answers_request": 0, "note": "synthetic non answer"},
+        ]
+    ).to_csv(out_dir / "rfs_reviews.csv", index=False, lineterminator="\n")
     (out_dir / "rfs.json").write_text(
         json.dumps({"note": "Synthetic requests for tests.", "requests": reqs}, indent=1), encoding="utf-8"
     )

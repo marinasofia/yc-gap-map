@@ -160,3 +160,31 @@ models:
       - name: snapshot_date
         description: Date of the upstream commit (backfilled months) or of the pipeline download.
         data_tests: [not_null]
+
+  - name: stg_rfs_reviews
+    description: Review of requests that matching left unanswered, made by reading each one against its closest companies. A company marked as answering overrides the matching for that request.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["rfs_id", "slug"]
+    columns:
+      - name: rfs_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_rfs')
+                field: rfs_id
+      - name: slug
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_companies')
+                field: slug
+      - name: answers_request
+        description: True when the company builds what the request asks for.
+        data_tests: [not_null]
+      - name: note
+        description: One line on why.
+        data_tests: [not_null]

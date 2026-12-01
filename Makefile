@@ -4,7 +4,7 @@
 
 DBT := cd analytics && uv run dbt
 PY_DIRS := pipeline tests analytics/fixtures
-FIXTURE_VARS := '{interim_dir: fixtures/data, rfs_path: fixtures/data/rfs.json, snapshots_dir: fixtures/data/snapshots, as_of_year: 2026, golden: true}'
+FIXTURE_VARS := '{interim_dir: fixtures/data, rfs_path: fixtures/data/rfs.json, snapshots_dir: fixtures/data/snapshots, rfs_reviews_path: fixtures/data/rfs_reviews.csv, as_of_year: 2026, golden: true}'
 # DuckDB file for the synthetic build only, relative to analytics/. CI points it at a temp folder.
 FIXTURE_DB ?= fixtures/fixtures.duckdb
 

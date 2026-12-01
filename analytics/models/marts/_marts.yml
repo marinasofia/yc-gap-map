@@ -234,6 +234,9 @@ models:
   - name: best_similarity_after
     data_type: double
     description: Highest similarity among matches after posting.
+  - name: reviewed_answers
+    data_type: bigint
+    description: Answering companies found by reviewing the closest companies to a request that matching left unanswered.
   - name: is_too_new
     data_type: boolean
     description: Fewer than rfs_min_batches_since batches since posting, too early to judge.
