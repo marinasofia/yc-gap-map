@@ -4,6 +4,7 @@ Outputs in site/public/data/:
   companies.json  columnar arrays, one entry per company
   clusters.json   name, description, center, size, status mix, momentum
   gaps.json       kept gap labels with map positions and live numbers
+  regions.json    named groups of markets, for orienting the map
   meta.json       build date, data date, counts, attribution
 """
 
@@ -113,6 +114,32 @@ def build_companies(df: pd.DataFrame, cfg: dict) -> dict:
         "status": [STATUSES.index(s) for s in df["status"]],
         "batch": [bidx[b] for b in df["batch_short"]],
     }
+
+
+def build_regions(stats: list, df: pd.DataFrame, sector: list, rc: dict) -> tuple[list, dict]:
+    """Group markets by map position and name each group after its most common sector."""
+    ids = [s["cluster"] for s in stats]
+    from sklearn.cluster import KMeans  # ml group, like the clustering steps
+
+    centers = np.array([[s["x"], s["y"]] for s in stats])
+    lab = KMeans(n_clusters=rc["count"], n_init=10, random_state=rc["seed"]).fit_predict(centers)
+    region_of = {c: int(r) for c, r in zip(ids, lab, strict=True)}
+    sec = pd.Series(sector, index=df.index)
+    out = []
+    for r in range(rc["count"]):
+        mask = df["cluster"].map(region_of).eq(r)
+        top = sec[mask].value_counts().index[0]
+        out.append(
+            {
+                "id": r,
+                "name": rc["names"].get(top, top),
+                "x": round(float(df.loc[mask, "x"].median()), 3),
+                "y": round(float(df.loc[mask, "y"].median()), 3),
+                "size": int(mask.sum()),
+                "markets": sorted(c for c, rr in region_of.items() if rr == r),
+            }
+        )
+    return out, region_of
 
 
 def build_clusters(stats: list, labels: dict, momentum: dict) -> list:
@@ -229,9 +256,15 @@ def main() -> None:
     momentum = {m["cluster"]: m for m in computed["momentum"]}
     centers = {s["cluster"]: (s["x"], s["y"]) for s in stats}
 
+    sector = [str(v[1]) if len(v) > 1 else str(v[0]) if len(v) else "Unspecified" for v in df["industries"]]
+    regions, region_of = build_regions(stats, df, sector, cfg["site"]["regions"])
+    clusters = build_clusters(stats, cluster_labels, momentum)
+    for k in clusters:
+        k["region"] = region_of[k["id"]]
     files = {
         "companies.json": build_companies(df, cfg),
-        "clusters.json": build_clusters(stats, cluster_labels, momentum),
+        "clusters.json": clusters,
+        "regions.json": regions,
         "gaps.json": build_gaps(
             labels_gaps, computed, cluster_labels, centers, df, {r["id"]: r for r in rfs_doc["requests"]}, log
         ),

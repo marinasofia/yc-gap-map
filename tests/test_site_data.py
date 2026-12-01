@@ -80,3 +80,11 @@ def test_status_snapshot_matches_site(site_data):
         rows = list(csv.DictReader(f))
     assert len(rows) == site_data["meta"]["companies"]
     assert {r["status"] for r in rows} <= {"Active", "Acquired", "Public", "Inactive"}
+
+
+def test_regions_cover_every_market_once(site_data):
+    regions, clusters = site_data["regions"], site_data["clusters"]
+    listed = [m for r in regions for m in r["markets"]]
+    assert sorted(listed) == sorted(k["id"] for k in clusters)
+    assert all(r["name"].strip() for r in regions)
+    assert {k["region"] for k in clusters} == {r["id"] for r in regions}

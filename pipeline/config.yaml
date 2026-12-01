@@ -68,6 +68,20 @@ labels:
 site:
   # Shown when a company has no one liner: the start of its long description.
   fallback_chars: 140
+  # Regions: the map's markets grouped by where they sit (k-means on market centers), so the
+  # landing page can name parts of the map. Each region is named after its most common
+  # sector, rewritten here into a short label. A sector missing here is used as is.
+  regions:
+    count: 7
+    seed: 4
+    names:
+      Education: Consumer, Education and Media
+      Healthcare IT: Health and Insurance
+      B2B: Commerce, Logistics and Services
+      Engineering, Product and Design: Developer Tools and Infrastructure
+      Fintech: Finance and Payments
+      Manufacturing and Robotics: Hardware, Robotics and Energy
+      Drug Discovery and Delivery: Biotech and Life Sciences
 
 gaps:
   bridges:

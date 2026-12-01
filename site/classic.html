@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Every Y Combinator company on one map, with the gaps between them: empty space, graveyards, and unanswered Requests for Startups." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'" />
+    <title>YC Gap Map</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="YC Gap Map" />
+    <meta property="og:title" content="YC Gap Map: every YC company on one map" />
+    <meta property="og:description" content="6,331 Y Combinator companies grouped by what they do: where they die, which markets are rising, and the gaps nobody has built." />
+    <meta property="og:url" content="https://marinasofia.github.io/yc-gap-map/" />
+    <meta property="og:image" content="https://marinasofia.github.io/yc-gap-map/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A map of 6,331 YC companies colored by status, with the headline: where YC companies die, and what's still missing." />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <canvas id="map" aria-label="Map of Y Combinator companies. Use the search box or the inspector to explore."></canvas>
+
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <span class="brand-name">YC Gap Map</span>
+        <nav class="pages" aria-label="Pages"><a href="./" aria-current="page">Map</a><a href="./metrics.html">Metrics</a></nav>
+      </div>
+      <div class="search-wrap">
+        <input type="search" id="search" class="search" placeholder="Search companies, clusters, ideas" aria-label="Search companies, clusters and ideas"
+          role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" autocomplete="off" />
+        <kbd class="kbd" aria-hidden="true">/</kbd>
+        <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+      </div>
+      <div class="bar-tools">
+        <div class="seg" id="color-mode" role="group" aria-label="Color by">
+          <button type="button" data-mode="status" aria-pressed="true">Status</button>
+          <button type="button" data-mode="year" aria-pressed="false">Year</button>
+          <button type="button" data-mode="cluster" aria-pressed="false">Cluster</button>
+        </div>
+        <button type="button" class="tool" id="share-btn" title="Copy a link to this exact view">Share</button>
+        <div class="pop-wrap">
+          <button type="button" class="tool" id="layers-btn" aria-expanded="false" aria-controls="layers-pop">Layers</button>
+          <div class="popover" id="layers-pop" hidden>
+            <p class="pop-title">Opportunities on the map</p>
+            <label class="toggle"><input type="checkbox" id="layer-bridge" checked /><span class="swatch bridge"></span><span><strong>Empty space</strong><small>Gaps between two related markets with few companies.</small></span></label>
+            <label class="toggle"><input type="checkbox" id="layer-graveyard" checked /><span class="swatch graveyard"></span><span><strong>Graveyard</strong><small>Markets where many YC companies died before 2020.</small></span></label>
+            <label class="toggle"><input type="checkbox" id="layer-rfs" checked /><span class="swatch rfs"></span><span><strong>Unanswered requests</strong><small>Ideas YC asked for that few or no companies took on.</small></span></label>
+          </div>
+        </div>
+        <div class="pop-wrap">
+          <button type="button" class="tool round" id="help-btn" aria-expanded="false" aria-controls="help-pop" aria-label="How to read this map">?</button>
+          <div class="popover" id="help-pop" hidden>
+            <p class="pop-title">How to read this map</p>
+            <ul class="howto">
+              <li><span class="ico ico-dot" aria-hidden="true"></span>Each dot is a YC company. Dots close together do similar things.</li>
+              <li><span class="ico ico-spoke" aria-hidden="true"></span>Hover a group to see its members. Click it for its numbers.</li>
+              <li><span class="ico ico-pill" aria-hidden="true"></span>Tags with a colored edge are opportunities. Click one for the idea.</li>
+              <li><span class="ico ico-bar" aria-hidden="true"></span>Click a bar or a row in the panel to filter the map.</li>
+            </ul>
+            <button type="button" class="link-btn" id="help-close">Got it</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="legend-bar" id="legend-bar">
+      <div class="legend-row" role="group" aria-label="Color legend and filters">
+        <div class="legend-chips" id="legend"></div>
+        <div class="active-filters" id="active-filters"></div>
+      </div>
+      <div class="timeline" role="group" aria-label="Time">
+        <button type="button" class="play" id="play" aria-label="Play 20 years of YC">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path id="play-icon" d="M4 2.5v11l9.5-5.5z" /></svg>
+        </button>
+        <input type="range" id="time" min="0" max="0" step="1" value="0" aria-label="Show companies funded up to this batch" />
+        <output id="time-label" for="time" class="time-label">All batches</output>
+      </div>
+    </div>
+
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+      <button type="button" id="zoom-reset" aria-label="Reset view" title="Reset view (0)">&#8634;</button>
+    </div>
+
+    <aside class="inspector" id="inspector" aria-label="Details">
+      <button type="button" class="sheet-handle" id="sheet-handle" aria-label="Expand or collapse the panel" aria-expanded="true"></button>
+      <div class="insp-body" id="insp-body"></div>
+    </aside>
+
+    <div id="tooltip" class="tooltip" role="status" hidden></div>
+    <footer class="credit" id="credit"></footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
