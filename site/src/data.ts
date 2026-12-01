@@ -35,7 +35,7 @@ export interface Cluster {
   trend_counts: number[];
 }
 
-export type GapType = "bridge" | "graveyard" | "rfs";
+export type GapType = "bridge" | "graveyard";
 
 export interface Gap {
   id: string;
@@ -48,7 +48,6 @@ export interface Gap {
   y: number;
   numbers: Record<string, number>;
   nearest: number[];
-  rfs?: { title: string; list: string; posted: string | null; source: string };
 }
 
 export interface Meta {
@@ -57,7 +56,6 @@ export interface Meta {
   companies: number;
   clusters: number;
   gaps: number;
-  rfs_requests: number;
   embedding_model: string;
   sources: Record<string, string>;
 }

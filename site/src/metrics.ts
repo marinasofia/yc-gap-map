@@ -56,7 +56,6 @@ function tiles(m: Metrics): void {
     ["Exited", pct(k.exit_share), "acquired or public"],
     ["Failure rate, mature cohorts", pct(k.mature_failure_rate), `inactive, of ${num(k.mature_companies)} companies from ${matureTo} or earlier`],
     ["Rising clusters", String(k.rising_clusters), `${k.cooling_clusters} cooling, of ${k.clusters}, over the last three years`],
-    ["Unanswered requests", `${k.rfs_unanswered} of ${k.rfs_judged}`, `RFS topics with no similar company funded since; ${k.rfs_thin} more with 1 to 5`],
   ];
   $("tiles").replaceChildren(
     ...items.map(([label, value, note]) => {
@@ -382,19 +381,6 @@ function setup(m: Metrics): void {
     }),
   );
   dyingTable(m, "sectors");
-
-  const cov = $("rfs-coverage");
-  const order = ["unanswered", "thin", "covered", "too new"];
-  const covMap = new Map(m.rfs.coverage.map((c) => [c.coverage, c.requests]));
-  cov.replaceChildren(
-    ...order.map((c) => {
-      const chip = el("span", undefined, `chip chip-${c.replace(" ", "-")}`);
-      chip.append(el("strong", num(covMap.get(c) ?? 0)), document.createTextNode(` ${c}`));
-      return chip;
-    }),
-  );
-  table("rfs", ["Request", "List", "First batch", "Batches since", "Matched companies", "Found on review"],
-    m.rfs.unanswered.map((r) => [r.title, r.list, r.first_batch, String(r.batches_since), String(r.matches_after), String(r.reviewed_answers)]), [3, 4, 5]);
 
   const credit = $("credit");
   const docs = el("a", "dbt docs and lineage");

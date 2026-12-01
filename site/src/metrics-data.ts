@@ -14,9 +14,6 @@ export interface Kpis {
   mature_companies: number;
   rising_clusters: number;
   cooling_clusters: number;
-  rfs_judged: number;
-  rfs_unanswered: number;
-  rfs_thin: number;
 }
 
 export interface Cohort {
@@ -50,15 +47,6 @@ export interface Dying {
   funded_last_3_years: number;
 }
 
-export interface Rfs {
-  id: string;
-  title: string;
-  list: string;
-  first_batch: string;
-  batches_since: number;
-  matches_after: number;
-  reviewed_answers: number;
-}
 
 export interface CurvePoint {
   years: number;
@@ -117,7 +105,6 @@ export interface Metrics {
   hazard: HazardRow[];
   survival: Survival;
   definitions: Definition[];
-  rfs: { coverage: { coverage: string; requests: number }[]; unanswered: Rfs[] };
 }
 
 export async function loadMetrics(): Promise<Metrics> {

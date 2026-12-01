@@ -38,18 +38,11 @@ function gapNumbers(gap: Gap, data: Data): string[] {
       `Market similarity ${n.relatedness.toFixed(2)} (related, but not the same market)`,
     ];
   }
-  if (gap.type === "graveyard") {
-    return [
-      `${n.inactive} of ${n.size} companies in ${names[0]} are inactive (${pct(n.inactive_share)})`,
-      `Median batch year of the dead companies: ${n.median_dead_year}`,
-      `${n.recent_companies} funded since 2022`,
-    ];
-  }
-  const r = gap.rfs;
   return [
-    r ? `${r.list}: "${r.title}"${r.posted ? `, posted ${r.posted}` : ""}` : "",
-    `${n.matches_after} similar companies funded in the ${n.batches_since} batches since`,
-  ].filter(Boolean);
+    `${n.inactive} of ${n.size} companies in ${names[0]} are inactive (${pct(n.inactive_share)})`,
+    `Median batch year of the dead companies: ${n.median_dead_year}`,
+    `${n.recent_companies} funded since 2022`,
+  ];
 }
 
 function setup(data: Data): void {
@@ -61,7 +54,7 @@ function setup(data: Data): void {
 
   const state: MapState = {
     colorMode: "status",
-    layers: { bridge: true, graveyard: true, rfs: true },
+    layers: { bridge: true, graveyard: true },
     hiddenStatus: new Set(),
     hiddenEra: new Set(),
     years: new Set(),
@@ -417,7 +410,7 @@ function setup(data: Data): void {
     if (!on && state.selectedGap?.type === t) select({});
     map.setState({ layers: { ...state.layers } });
   };
-  for (const t of ["bridge", "graveyard", "rfs"] as GapType[]) {
+  for (const t of ["bridge", "graveyard"] as GapType[]) {
     const box = $<HTMLInputElement>(`layer-${t}`);
     box.addEventListener("change", () => toggleLayer(t, box.checked));
   }

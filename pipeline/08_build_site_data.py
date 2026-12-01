@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 import numpy as np
 import pandas as pd
 
-from common import ROOT, get_logger, latest_raw, load_config, match_labels, path
+from common import get_logger, latest_raw, load_config, match_labels, path
 
 STATUSES = ["Active", "Acquired", "Public", "Inactive"]
 
@@ -173,22 +173,19 @@ def build_gaps(
     cluster_labels: dict,
     centers: dict,
     df: pd.DataFrame,
-    rfs: dict,
     log,
-    answered: frozenset = frozenset(),
 ) -> list:
     """Attach live numbers and positions to each kept gap label.
 
     Bridge and graveyard labels are anchored by cluster names, so they survive renumbering.
-    A kept label whose gap no longer qualifies is dropped with a warning, and so is a request
-    gap that review found an answering company for (answered). Graveyard gaps sit
-    at their cluster center; the others at the mean position of their nearest companies.
+    A kept label whose gap no longer qualifies is dropped with a warning. Graveyard gaps sit
+    at their cluster center; bridges at the mean position of their nearest companies. Request
+    labels are kept in the warehouse but are not published to the map.
     """
     by_name = {lab["name"]: c for c, lab in cluster_labels.items()}
     slug_idx = {s: i for i, s in enumerate(df["slug"])}
     bridges = {frozenset(b["clusters"]): b for b in computed["bridges"]}
     graves = {g["cluster"]: g for g in computed["graveyard"]}
-    reqs = {g["id"]: g for g in computed["rfs"]}
     out, lost = [], []
 
     def companies(slugs):
@@ -199,7 +196,7 @@ def build_gaps(
         return {"x": round(float(df.loc[idx, "x"].mean()), 3), "y": round(float(df.loc[idx, "y"].mean()), 3)}
 
     for lab in labels_gaps:
-        if not lab["keep"]:
+        if not lab["keep"] or lab["type"] not in ("bridge", "graveyard"):
             continue
         base = {k: lab[k] for k in ("id", "type", "title", "pitch", "why_now")}
         if lab["type"] == "bridge":
@@ -215,7 +212,7 @@ def build_gaps(
                 numbers={"relatedness": b["relatedness"], "valley_ratio": b["valley_ratio"]},
                 nearest=near[:5],
             )
-        elif lab["type"] == "graveyard":
+        else:
             c = by_name.get(lab["anchor"])
             g = graves.get(c)
             if g is None:
@@ -227,23 +224,6 @@ def build_gaps(
                 y=centers[c][1],
                 numbers={k: g[k] for k in ("size", "inactive", "inactive_share", "median_dead_year", "recent_companies")},
                 nearest=companies(lab["nearest"]),
-            )
-        else:
-            g = reqs.get(lab["id"])
-            if g is None:
-                lost.append(lab["id"])
-                continue
-            if g["rfs_id"] in answered:
-                log.info("request gap %s has an answering company on review, so it is left off the map", lab["id"])
-                continue
-            r = rfs[g["rfs_id"]]
-            near = companies(x["slug"] for x in g["closest"])
-            base.update(
-                clusters=sorted({int(df.at[i, "cluster"]) for i in near} - {-1}),
-                **mean_xy(near),
-                numbers={k: g[k] for k in ("matches_after", "matches_before", "batches_since")},
-                rfs={"title": r["title"], "list": r["list"], "posted": r["posted"], "source": r["source"]},
-                nearest=near,
             )
         out.append(base)
     for gid in lost:
@@ -263,12 +243,9 @@ def main() -> None:
     stats = json.loads((interim / "cluster_stats.json").read_text(encoding="utf-8"))
     computed = json.loads((interim / "gaps_computed.json").read_text(encoding="utf-8"))
     labels_gaps = json.loads((path(cfg, "labels_dir") / "gaps.json").read_text(encoding="utf-8"))
-    rfs_doc = json.loads((ROOT / cfg["paths"]["rfs"]).read_text(encoding="utf-8"))
     check_labels(json.loads((path(cfg, "labels_dir") / "clusters.json").read_text(encoding="utf-8")), labels_gaps)
     cluster_labels = match_labels(cfg, log)
     momentum = {m["cluster"]: m for m in computed["momentum"]}
-    reviews = pd.read_csv(path(cfg, "labels_dir") / "rfs_unanswered_review.csv")
-    answered = frozenset(reviews.loc[reviews["answers_request"] == 1, "rfs_id"])
     centers = {s["cluster"]: (s["x"], s["y"]) for s in stats}
 
     sector = [str(v[1]) if len(v) > 1 else str(v[0]) if len(v) else "Unspecified" for v in df["industries"]]
@@ -280,9 +257,7 @@ def main() -> None:
         "companies.json": build_companies(df, cfg),
         "clusters.json": clusters,
         "regions.json": regions,
-        "gaps.json": build_gaps(
-            labels_gaps, computed, cluster_labels, centers, df, {r["id"]: r for r in rfs_doc["requests"]}, log, answered
-        ),
+        "gaps.json": build_gaps(labels_gaps, computed, cluster_labels, centers, df, log),
     }
     raw = latest_raw(cfg)
     files["meta.json"] = {
@@ -291,11 +266,9 @@ def main() -> None:
         "companies": len(df),
         "clusters": len(stats),
         "gaps": len(files["gaps.json"]),
-        "rfs_requests": len(rfs_doc["requests"]),
         "embedding_model": f"{cfg['embed']['model']}@{cfg['embed']['revision'][:7]}",
         "sources": {
             "companies": "https://github.com/yc-oss/api",
-            "rfs": "https://www.ycombinator.com/rfs",
         },
     }
     for name, obj in files.items():

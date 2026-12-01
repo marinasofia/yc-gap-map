@@ -8,7 +8,6 @@ import { button, el, fmt, link, pct, svg } from "./dom";
 export const KIND: Record<GapType, string> = {
   bridge: "Empty space",
   graveyard: "Graveyard",
-  rfs: "Unanswered request",
 };
 
 const TREND: Record<string, string> = { rising: "Rising", steady: "Steady", cooling: "Cooling" };
@@ -102,7 +101,6 @@ export class Inspector {
     nodes.push(this.sectorTable(f));
     nodes.push(this.trendList("Rising fastest", "Share of each new batch grew most, last 3 years.", d.metrics.rising.slice(0, 5)));
     nodes.push(this.trendList("Cooling", "Share of each new batch shrank most.", d.metrics.cooling.slice(0, 5)));
-    nodes.push(this.requestList());
 
     const foot = el("p", undefined, "insp-foot");
     const more = el("a", "Full metrics");
@@ -221,19 +219,6 @@ export class Inspector {
         el("span", r.ratio === null ? "new" : `${r.ratio.toFixed(1)}x`, "row-val"));
       row.addEventListener("mouseenter", () => this.act.hoverCluster(r.cluster));
       row.addEventListener("mouseleave", () => this.act.hoverCluster(null));
-      list.append(row);
-    }
-    sec.append(list);
-    return sec;
-  }
-
-  private requestList(): HTMLElement {
-    const sec = el("section", undefined, "block");
-    sec.append(el("h3", "Unanswered requests"), el("p", "Ideas YC asked for with few or no companies since.", "block-sub"));
-    const list = el("div", undefined, "rows");
-    for (const g of this.data.gaps.filter((x) => x.type === "rfs").slice(0, 5)) {
-      const row = button("", "row", () => this.act.openGap(g));
-      row.append(el("span", g.title, "row-name"), el("span", `${g.numbers.matches_after ?? 0} since`, "row-val"));
       list.append(row);
     }
     sec.append(list);
@@ -367,12 +352,6 @@ export class Inspector {
     const nums = el("section", undefined, "block");
     const ul = el("ul", undefined, "facts");
     numbers.forEach((t) => ul.append(el("li", t)));
-    const src = gap.rfs && safeHref(gap.rfs.source);
-    if (src) {
-      const li = el("li");
-      li.append(link(src, "Read the original request"));
-      ul.append(li);
-    }
     nums.append(el("h3", "The numbers"), ul);
 
     const near = this.companyList("Nearest existing companies", gap.nearest);

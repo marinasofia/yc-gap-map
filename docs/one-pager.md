@@ -6,7 +6,7 @@
 
 1. **Survival peaks in danger between years 2 and 5.** About 6% of companies shut down each year at that age, under half that after year 8 and under 1% after year 12. Over ten years, 35% shut down (95% interval 31% to 38%). Consumer startups shut down 1.4x as often as B2B startups of the same age.
 2. **Consumer social is the clearest graveyard.** 61% of 99 mature Social companies are inactive, against 27% across YC, and only 5 were funded in the last three years.
-3. **Attention is moving to hardware.** Drones went from 6 to 27 companies a year from 2024 to 2026 (3.1x as a share of each batch); industrial robots grew 2.9x. And only 1 of 147 Requests for Startups has no YC company found building it.
+3. **Attention is moving to hardware.** Drones went from 6 to 27 companies a year from 2024 to 2026 (3.1x as a share of each batch); industrial robots grew 2.9x.
 
 ## What I would do with it
 
@@ -17,14 +17,13 @@
 
 ## How it was built
 
-Local sentence embeddings of every description, UMAP and HDBSCAN to find markets (checked against random labels and across random seeds), a tested dbt warehouse (21 models, 119 tests, golden questions, contracts), and survival analysis on monthly status history rebuilt from the data source's git history (Kaplan Meier with late entry, Cox model). Every headline number has a written definition and an expected range that the build checks.
+Local sentence embeddings of every description, UMAP and HDBSCAN to find markets (checked against random labels and across random seeds), a tested dbt warehouse (21 models, 118 tests, golden questions, contracts), and survival analysis on monthly status history rebuilt from the data source's git history (Kaplan Meier with late entry, Cox model). Every headline number has a written definition and an expected range that the build checks.
 
 ## Gaps and next steps
 
 - Statuses come from YC's directory and can lag a real shutdown. Status history starts in August 2024.
 - No funding data, so effects are in companies and rates, not dollars.
 - A market can be empty because the idea is bad. The gap list is a starting point for research, not a verdict.
-- Request matching by description similarity is rough: about 19% of its matches are right and it finds about 26% of real answers, so every "unanswered" request is checked by reading its closest companies.
 - Next: a comparison of embedding models and intervals on momentum.
 
 ## What I would check with internal data

@@ -537,11 +537,10 @@ export class GapMap {
       const x = this.sx(g.x), y = this.sy(g.y);
       const on = g === this.state.selectedGap || g === this.hoverGap;
       ctx.globalAlpha = quiet && !on ? 0.35 : 1;
-      if (g.type === "rfs") this.pin(x, y, on);
-      else if (g.type === "graveyard") this.headstone(x, y, on);
+      if (g.type === "graveyard") this.headstone(x, y, on);
       ctx.globalAlpha = 1;
       if (g.type === "bridge") continue;
-      const markerBox = { x0: x - 7, y0: g.type === "rfs" ? y - 21 : y - 8, x1: x + 7, y1: y + 7 };
+      const markerBox = { x0: x - 7, y0: y - 8, x1: x + 7, y1: y + 7 };
       placed.push(markerBox);
       this.hits.push({ kind: "gap", gap: g, box: markerBox });
     }
@@ -551,7 +550,7 @@ export class GapMap {
       const on = this.isOn(g);
       if (!on && (quiet || (this.gapRank.get(g) ?? 0) >= limit)) continue;
       const x = this.sx(g.x), y = this.sy(g.y);
-      const ay = g.type === "rfs" ? y - 15 : y;
+      const ay = y;
       const box = g.type === "bridge"
         ? this.pill(g.title, x, ay, g.type, on, placed, "center")
         : this.pill(g.title, x + 10, ay, g.type, on, placed, "left") ?? this.pill(g.title, x - 10, ay, g.type, on, placed, "right");
@@ -563,22 +562,6 @@ export class GapMap {
     return g === this.state.selectedGap || g === this.hoverGap;
   }
 
-  private pin(x: number, y: number, on: boolean): void {
-    const { ctx } = this;
-    ctx.strokeStyle = ACCENT;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x, y - 11);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(x, y - 15, on ? 5.5 : 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = ACCENT;
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = "#fff";
-    ctx.stroke();
-  }
 
   private headstone(x: number, y: number, on: boolean): void {
     const { ctx } = this;

@@ -80,6 +80,8 @@ def export(db: Path, dbt_counts: dict, cfg: dict) -> dict:
     con = duckdb.connect(str(db), read_only=True)
     try:
         kpis = rows(con, "select * from mart_kpis")[0]
+        # Request coverage stays in the warehouse but is not published to the site.
+        kpis = {k: v for k, v in kpis.items() if not k.startswith("rfs_")}
         return {
             "kpis": kpis,
             "dbt": dbt_counts,
@@ -134,17 +136,6 @@ def export(db: Path, dbt_counts: dict, cfg: dict) -> dict:
                 from mart_shutdown_hazard where is_reliable and group_type in ('all', 'era')
                 order by group_type, group_name, band_order""",
             ),
-            "rfs": {
-                "coverage": rows(con, "select coverage, count(*) as requests from mart_rfs_coverage group by 1 order by 2 desc"),
-                "unanswered": rows(
-                    con,
-                    """
-                    select rfs_id as id, rfs_title as title, rfs_list as list, first_batch_code as first_batch,
-                           batches_since, matches_after, reviewed_answers
-                    from mart_rfs_coverage where not is_too_new
-                    order by matches_after + reviewed_answers, batches_since desc limit 10""",
-                ),
-            },
         }
     finally:
         con.close()

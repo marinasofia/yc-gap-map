@@ -80,13 +80,6 @@ a:focus-visible,
   border-radius: 5px 5px 2px 2px;
 }
 
-.swatch.rfs {
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px #fff inset;
-  border: 1px solid var(--accent);
-}
-
 .dot {
   display: inline-block;
   width: 8px;
@@ -694,8 +687,7 @@ a:focus-visible,
   color: var(--muted);
 }
 
-.eyebrow.kind-bridge,
-.eyebrow.kind-rfs {
+.eyebrow.kind-bridge {
   color: var(--accent);
 }
 
