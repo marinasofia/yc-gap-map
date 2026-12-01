@@ -393,8 +393,8 @@ function setup(m: Metrics): void {
       return chip;
     }),
   );
-  table("rfs", ["Request", "List", "First batch", "Batches since", "Similar companies since"],
-    m.rfs.unanswered.map((r) => [r.title, r.list, r.first_batch, String(r.batches_since), String(r.matches_after)]), [3, 4]);
+  table("rfs", ["Request", "List", "First batch", "Batches since", "Matched companies", "Found on review"],
+    m.rfs.unanswered.map((r) => [r.title, r.list, r.first_batch, String(r.batches_since), String(r.matches_after), String(r.reviewed_answers)]), [3, 4, 5]);
 
   const credit = $("credit");
   const docs = el("a", "dbt docs and lineage");

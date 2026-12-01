@@ -140,9 +140,9 @@ def export(db: Path, dbt_counts: dict, cfg: dict) -> dict:
                     con,
                     """
                     select rfs_id as id, rfs_title as title, rfs_list as list, first_batch_code as first_batch,
-                           batches_since, matches_after
+                           batches_since, matches_after, reviewed_answers
                     from mart_rfs_coverage where not is_too_new
-                    order by matches_after, batches_since desc limit 10""",
+                    order by matches_after + reviewed_answers, batches_since desc limit 10""",
                 ),
             },
         }

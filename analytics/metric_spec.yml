@@ -50,7 +50,7 @@ metrics:
     decision: Is attention moving into this market (crowding) or away from it (opening or dying)?
 
   - name: Unanswered requests
-    definition: Requests for Startups with no YC company funded since posting whose description has cosine similarity of at least 0.45 to the request.
+    definition: Requests for Startups with no YC company funded since posting that matches by description (cosine similarity of at least 0.45) and none found by reading its ten closest companies.
     grain: one request
     filters: Requests with fewer than 3 batches since posting are too new to judge.
     source: mart_rfs_coverage.coverage

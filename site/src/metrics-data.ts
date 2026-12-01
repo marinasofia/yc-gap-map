@@ -57,6 +57,7 @@ export interface Rfs {
   first_batch: string;
   batches_since: number;
   matches_after: number;
+  reviewed_answers: number;
 }
 
 export interface CurvePoint {

@@ -167,11 +167,21 @@ def build_clusters(stats: list, labels: dict, momentum: dict) -> list:
     return out
 
 
-def build_gaps(labels_gaps: list, computed: dict, cluster_labels: dict, centers: dict, df: pd.DataFrame, rfs: dict, log) -> list:
+def build_gaps(
+    labels_gaps: list,
+    computed: dict,
+    cluster_labels: dict,
+    centers: dict,
+    df: pd.DataFrame,
+    rfs: dict,
+    log,
+    answered: frozenset = frozenset(),
+) -> list:
     """Attach live numbers and positions to each kept gap label.
 
     Bridge and graveyard labels are anchored by cluster names, so they survive renumbering.
-    A kept label whose gap no longer qualifies is dropped with a warning. Graveyard gaps sit
+    A kept label whose gap no longer qualifies is dropped with a warning, and so is a request
+    gap that review found an answering company for (answered). Graveyard gaps sit
     at their cluster center; the others at the mean position of their nearest companies.
     """
     by_name = {lab["name"]: c for c, lab in cluster_labels.items()}
@@ -223,6 +233,9 @@ def build_gaps(labels_gaps: list, computed: dict, cluster_labels: dict, centers:
             if g is None:
                 lost.append(lab["id"])
                 continue
+            if g["rfs_id"] in answered:
+                log.info("request gap %s has an answering company on review, so it is left off the map", lab["id"])
+                continue
             r = rfs[g["rfs_id"]]
             near = companies(x["slug"] for x in g["closest"])
             base.update(
@@ -254,6 +267,8 @@ def main() -> None:
     check_labels(json.loads((path(cfg, "labels_dir") / "clusters.json").read_text(encoding="utf-8")), labels_gaps)
     cluster_labels = match_labels(cfg, log)
     momentum = {m["cluster"]: m for m in computed["momentum"]}
+    reviews = pd.read_csv(path(cfg, "labels_dir") / "rfs_unanswered_review.csv")
+    answered = frozenset(reviews.loc[reviews["answers_request"] == 1, "rfs_id"])
     centers = {s["cluster"]: (s["x"], s["y"]) for s in stats}
 
     sector = [str(v[1]) if len(v) > 1 else str(v[0]) if len(v) else "Unspecified" for v in df["industries"]]
@@ -266,7 +281,7 @@ def main() -> None:
         "clusters.json": clusters,
         "regions.json": regions,
         "gaps.json": build_gaps(
-            labels_gaps, computed, cluster_labels, centers, df, {r["id"]: r for r in rfs_doc["requests"]}, log
+            labels_gaps, computed, cluster_labels, centers, df, {r["id"]: r for r in rfs_doc["requests"]}, log, answered
         ),
     }
     raw = latest_raw(cfg)
