@@ -12,3 +12,4 @@ Short records of the choices that shape this project: the context, the decision,
 | [0006](0006-mature-cohorts.md) | Failure rates use mature cohorts only | Accepted |
 | [0007](0007-status-snapshots.md) | Commit a status snapshot on every run | Accepted |
 | [0008](0008-survival-from-git-history.md) | Survival analysis from status history rebuilt out of the upstream git history | Accepted |
+| [0009](0009-market-verdicts.md) | Market verdicts from shrunk rates and a share trend with intervals | Accepted |

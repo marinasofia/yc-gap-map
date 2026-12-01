@@ -115,3 +115,16 @@ gaps:
     cooling_ratio: 0.80
     # Clusters with fewer companies than this in the window are labeled steady.
     min_companies: 15
+
+# Market verdicts (pipeline/markets.py on mart_market_rates).
+markets:
+  # Full batch years in the share trend regression. Six years (2021 to 2026 in the
+  # 2026-11 snapshot) gives the slope enough points; batch totals are 488 to 841 each.
+  trend_years: 6
+  # Clusters with fewer mature companies than this do not shape the prior and get no
+  # survival judgement ("too new to judge").
+  min_judged: 10
+  # Clusters with fewer companies than this in the trend window are not fitted.
+  min_trend_companies: 15
+  # Two sided interval level for shrunk rates and the share trend.
+  interval: 0.95

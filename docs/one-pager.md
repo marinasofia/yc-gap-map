@@ -17,7 +17,7 @@
 
 ## How it was built
 
-Local sentence embeddings of every description, UMAP and HDBSCAN to find markets (checked against random labels and across random seeds), a tested dbt warehouse (21 models, 118 tests, golden questions, contracts), and survival analysis on monthly status history rebuilt from the data source's git history (Kaplan Meier with late entry, Cox model). Every headline number has a written definition and an expected range that the build checks.
+Local sentence embeddings of every description, UMAP and HDBSCAN to find markets (checked against random labels and across random seeds), a tested dbt warehouse (22 models, 132 tests, golden questions, contracts), and survival analysis on monthly status history rebuilt from the data source's git history (Kaplan Meier with late entry, Cox model). Every headline number has a written definition and an expected range that the build checks.
 
 ## Gaps and next steps
 

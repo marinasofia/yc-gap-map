@@ -29,6 +29,9 @@ vars:
   momentum_min_companies: 15
   rfs_min_batches_since: 3
   rfs_thin_max_matches: 5
+  # Market verdicts (mart_market_rates, markets.py). 07_analytics.py passes config.yaml values.
+  market_trend_years: 6
+  market_min_judged: 10
   # Life table cells with fewer years at risk than this are marked unreliable.
   min_hazard_years: 100
 

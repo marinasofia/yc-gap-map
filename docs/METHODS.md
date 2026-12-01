@@ -84,9 +84,9 @@ A dbt project on DuckDB, both local and free. Sources are read straight from the
 |---|---|---|
 | Staging | `stg_companies`, `stg_cluster_assignments`, `stg_cluster_labels`, `stg_rfs`, `stg_rfs_matches`, `stg_python_momentum`, `stg_python_rfs` | One model per source: rename, cast, split industries. |
 | Intermediate | `int_companies_enriched`, `int_cluster_year_counts` | Join companies to clusters, add outcome flags and cohort age, densify cluster by year counts. |
-| Marts | `mart_cohort_survival`, `mart_industry_outcomes`, `mart_cluster_outcomes`, `mart_cluster_momentum`, `mart_rfs_coverage`, `mart_kpis`, `mart_survival_spells`, `mart_survival_curve`, `mart_shutdown_hazard` | The tables the metrics page and the map read, except `mart_rfs_coverage`, which is kept and tested but no longer published to the site. |
+| Marts | `mart_cohort_survival`, `mart_industry_outcomes`, `mart_cluster_outcomes`, `mart_cluster_momentum`, `mart_rfs_coverage`, `mart_kpis`, `mart_survival_spells`, `mart_survival_curve`, `mart_shutdown_hazard`, `mart_market_rates` | The tables the metrics page and the map read, except `mart_rfs_coverage`, which is kept and tested but no longer published to the site. |
 
-21 models and 118 tests. Tests cover keys (unique, not null), allowed values for status, season, trend and coverage, foreign keys between models, value ranges for every rate, and these project specific checks:
+22 models and 132 tests. Tests cover keys (unique, not null), allowed values for status, season, trend and coverage, foreign keys between models, value ranges for every rate, and these project specific checks:
 
 - Every cohort's status shares sum to 1, and the cohort mart accounts for every source company.
 - **Reconciliation:** momentum labels and RFS match counts computed in dbt must equal the ones the Python pipeline computed. Both use the same parameters, passed from `config.yaml` as dbt vars. The test was checked by changing a parameter and confirming that it fails.
@@ -117,15 +117,29 @@ The source has only current status, but its repository commits the full company 
 
 Results: 21% of companies shut down within 5 years and 35% within 10 (95% interval 31% to 38%), if the 2024 to 2026 rates held at every age. Shutdown risk peaks at about 6% a year between ages 2 and 5 and falls below 1% after 12. Consumer companies shut down 1.43 times as often as B2B companies of the same age (95% interval 1.04 to 1.97); Healthcare, Industrials and Fintech about half to two thirds as often. Concordance is 0.57, so industry explains little of who shuts down.
 
-### 2.10 Site (`site/`)
+### 2.10 Market verdicts (`mart_market_rates`, `markets.py`)
+A verdict for each of the 63 markets, built from two estimates that each carry an interval.
+
+**Shrunk failure and exit rates (empirical Bayes).** A market with 12 mature companies and 6 dead shows 50%, but most of that distance from the average is luck. Each market's rate is pulled toward the YC average by a beta prior fitted to the markets by the method of moments: the prior's spread is the weighted variance of the market rates minus the variance binomial sampling alone would produce. Only markets with at least 10 mature companies shape the prior. Result: the failure prior has mean 27.4% and is worth 20 companies, so a market with 20 mature companies lands halfway between its own rate and the average; the exit prior (22.4%) is worth 46. Consumer social moves from 53% to 49%, music sharing from 72% to 52%. The SQL computes the shrunk rates, and `markets.py` recomputes them and stops the run if any value differs by more than 1e-9, then adds the 95% posterior interval. A market is riskier or safer than YC only when its whole interval is on one side of the average; markets with fewer than 10 mature companies are too new to judge.
+
+**Share trend with an interval.** The momentum layer (2.6 D) compares two endpoint years. Here each market's companies per batch year are regressed on the batch totals with a binomial model, logit(share) linear in the year, over the last six full batch years (2021 to 2026). exp(slope) is the yearly growth of the share's odds, close to the share's own growth when shares are small. When counts vary more than a binomial allows, standard errors are inflated by the Pearson dispersion (quasi binomial), so a noisy market does not look certain. A market is rising or cooling only when the 95% interval excludes no change; markets with fewer than 15 companies in the window are not fitted and count as steady.
+
+The two methods disagree often, and that is the point. Of 13 markets the endpoint rule calls rising, the regression confirms 9; of 37 it calls steady, the regression calls 17 cooling and 6 rising, because six years of steady decline can hide behind two similar endpoint years.
+
+**Verdict.** Growth class times survival class gives one of eight verdicts, each with what to do about it: Hot 13, New and hot 2, Crowding into risk 0, Quiet and durable 3, Steady 20, Cooling 14, Risky and quiet 7, Too new to judge 4. The metrics page lists every market with both intervals.
+
+**Caveats.** With 63 markets and 95% intervals, about three markets per class can land outside the average by chance alone. Verdicts are a screen for where to look, not a ranking to trust to the decimal.
+
+### 2.11 Site (`site/`)
 A static TypeScript and Canvas app with no backend, hosted on GitHub Pages. The map draws all companies on one canvas with color batching for speed. Filters, the inspector and the charts share one state, so clicking a chart bar or a table row filters the map, and the overview numbers recompute in the browser with the same definitions as the dbt marts. All data text is inserted with `textContent`, website URLs are validated in the pipeline and again in the browser, and a strict Content Security Policy blocks inline and third party scripts.
 
 ## 3. Validation
 
 - **Pipeline:** each step fails loudly on unexpected input (unknown status, unparseable batch, mismatched row counts).
-- **dbt:** 118 data tests on every build. The nine marts the site reads have enforced contracts, so a dropped, renamed or retyped column fails the build. A freshness check warns when the snapshot is over 35 days old and fails after 60.
+- **dbt:** 132 data tests on every build. The marts the site and the Python models read have enforced contracts, so a dropped, renamed or retyped column fails the build. A freshness check warns when the snapshot is over 35 days old and fails after 60.
 - **CI without real data:** raw and interim data are not committed, so CI generates a small synthetic dataset with the same shape (`analytics/fixtures/make_fixtures.py`) and runs the full dbt build on it: every model, contract and test, including the reconciliation tests, whose expected values come from the pipeline's own functions. The fixture covers every case the marts handle: rising, steady and cooling clusters, and covered, thin, unanswered and too new requests.
 - **Golden questions:** on the synthetic data, nine answers are known in advance by construction (the company count, three momentum labels including one decided by the minimum size rule, and five request coverage results, two of them set by the review file). `analytics/tests/golden/assert_golden_answers.sql` checks them on every CI build, so a logic change that moves any of them fails.
+- **Market verdicts:** the shrunk rates are computed in SQL and in Python and must agree to 1e-9. Unit tests check the prior against a hand computed example, the regression against the exact two year solution, that noise widens the interval, and that every pair of classes has a verdict.
 - **Metric spec:** `analytics/metric_spec.yml` defines each headline number once (definition, grain, filters, source, expected range, the decision it serves). The metrics page shows the definitions, and `tests/test_metric_spec.py` fails if a published value leaves its range.
 - **Request matching evaluation:** `pipeline/eval_rfs_matching.py` draws 180 company and request pairs, the same number from each similarity band, and each pair is judged by reading both texts against one rule: the company builds what the request asks for. Reweighted by how many pairs each band holds, at the 0.45 threshold about 19% of matches are right (95% bootstrap interval 10 to 28%) and about 26% of real answers are found (13 to 52%). No threshold does well, so the threshold stays and matching is treated as a first filter (`reports/rfs_matching_eval.json`).
 - **Python:** pytest covers batch parsing, URL sanitizing, label validation, config to dbt parameter passing, and consistency between every site JSON file.

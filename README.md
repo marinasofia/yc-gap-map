@@ -8,7 +8,7 @@
 
 <p align="center">
 <a href="https://github.com/marinasofia/yc-gap-map/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/marinasofia/yc-gap-map/actions/workflows/ci.yml/badge.svg?branch=main&event=push"></a>
-<img alt="dbt tests" src="https://img.shields.io/badge/dbt%20tests-118%20passing-2ea44f">
+<img alt="dbt tests" src="https://img.shields.io/badge/dbt%20tests-132%20passing-2ea44f">
 <img alt="Python" src="https://img.shields.io/badge/python-3.12-3776ab">
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
@@ -30,6 +30,8 @@ Founders choosing what to build and investors choosing where to look ask the sam
 - **Years 2 to 5 are the danger zone.** Shutdown risk peaks at about 6% a year, then falls under half that after year 8. Consumer startups shut down 1.4x as often as B2B startups of the same age (95% interval 1.04 to 1.97). *So what:* plan runway for the peak, not for year one.
 - **Hardware is crowding in.** Drones grew from 6 to 27 companies a year (3.1x as a share of each batch) and industrial robots 2.9x, from 2024 to 2026. *So what:* a new entrant competes with the newest batches; look for the empty space next to these clusters instead.
 
+- **The quiet bets.** Drug discovery, data analytics platforms and emerging market neobanks fail less often than YC overall (17% to 21% against 27%, after shrinking small samples toward the average) while a shrinking share of each batch enters them. *So what:* the least crowded markets with proven survival; the [verdict table](https://marinasofia.github.io/yc-gap-map/metrics.html) gives every market's verdict with intervals.
+
 Every number has a written definition and an expected range that the build checks: see the [metric spec](analytics/metric_spec.yml).
 
 ## How it's built
@@ -38,7 +40,7 @@ Every number has a written definition and an expected range that the build check
 |---|---|
 | **Machine learning** | Local sentence embeddings, UMAP and HDBSCAN, with measured silhouette and seed stability |
 | **Statistics** | Survival analysis on status history rebuilt from git: Kaplan Meier with late entry, Cox model |
-| **Analytics engineering** | dbt on DuckDB: 21 models, 118 tests, golden questions with known answers, reconciliation against the Python pipeline |
+| **Analytics engineering** | dbt on DuckDB: 22 models, 132 tests, golden questions with known answers, reconciliation against the Python pipeline |
 | **Data engineering** | 8 step pipeline, one command rebuild, monthly refresh by pull request |
 | **App** | TypeScript and Canvas with linked views, static on GitHub Pages |
 

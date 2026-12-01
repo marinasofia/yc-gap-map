@@ -5,7 +5,9 @@
 2. dbt docs generate --static: one self contained HTML file, copied to the site.
 3. Survival models (survival.py): checks the dbt Kaplan Meier curve against lifelines and
    fits a Cox model of time to shutdown.
-4. Write site/public/data/metrics.json from the marts and the survival results.
+4. Market verdicts (markets.py): shrunk failure and exit rates, a share trend with an
+   interval, and a verdict per cluster.
+5. Write site/public/data/metrics.json from the marts and the survival results.
 
 Momentum and RFS settings come from config.yaml, so dbt and 06_gaps.py use the same rules.
 """
@@ -20,6 +22,7 @@ import time
 from pathlib import Path
 
 import duckdb
+import markets
 import yaml
 
 import survival
@@ -29,7 +32,7 @@ PROJECT = ROOT / "analytics"
 
 
 def dbt_vars(cfg: dict) -> dict:
-    mc, rc = cfg["gaps"]["momentum"], cfg["gaps"]["rfs"]
+    mc, rc, mk = cfg["gaps"]["momentum"], cfg["gaps"]["rfs"], cfg["markets"]
     data_date = latest_raw(cfg).stem.split("_")[-1]
     return {
         "as_of_year": int(data_date[:4]),
@@ -38,6 +41,8 @@ def dbt_vars(cfg: dict) -> dict:
         "cooling_ratio": mc["cooling_ratio"],
         "momentum_min_companies": mc["min_companies"],
         "rfs_min_batches_since": rc["min_batches_since"],
+        "market_trend_years": mk["trend_years"],
+        "market_min_judged": mk["min_judged"],
     }
 
 
@@ -158,6 +163,7 @@ def main() -> None:
     db = path(cfg, "interim_dir") / "analytics.duckdb"
     metrics = export(db, dbt_counts, cfg)
     metrics["survival"] = survival.run(db, log)
+    metrics["markets"] = markets.run(db, cfg["markets"], log)
     # Metric definitions for the site's glossary, from the same file the tests check against.
     spec = yaml.safe_load((PROJECT / "metric_spec.yml").read_text(encoding="utf-8"))["metrics"]
     metrics["definitions"] = [{k: m[k] for k in ("name", "definition", "grain", "filters", "decision")} for m in spec]

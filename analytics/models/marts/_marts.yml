@@ -427,3 +427,70 @@ models:
   - name: is_reliable
     data_type: boolean
     description: At least min_hazard_years company years at risk.
+- name: mart_market_rates
+  description: Inputs for the market verdicts in pipeline/markets.py. Failure and exit rates of mature cohorts shrunk toward
+    the YC average by a beta prior fitted with the method of moments, and each cluster's companies per batch year over the
+    last market_trend_years full years. markets.py recomputes the shrinkage and stops the run if it differs.
+  columns:
+  - name: cluster_id
+    data_type: integer
+    data_tests:
+    - unique
+    - not_null
+  - name: cluster_name
+    data_type: varchar
+  - name: mature_companies
+    data_type: bigint
+  - name: failures
+    data_type: bigint
+    description: Inactive companies among the mature ones.
+  - name: exits
+    data_type: bigint
+    description: Acquired or public companies among the mature ones.
+  - name: is_judged
+    data_type: boolean
+    description: At least market_min_judged mature companies. Only judged clusters shape the prior or get a survival class.
+  - name: failure_prior_mean
+    data_type: double
+    description: Failure rate of all judged clusters pooled, the value every cluster is shrunk toward.
+    data_tests: &id_rate
+    - not_null
+    - between:
+        arguments:
+          min_value: 0
+          max_value: 1
+  - name: failure_prior_strength
+    data_type: double
+    description: How many companies the prior is worth. Larger means clusters differ less than chance would suggest.
+    data_tests: &id_strength
+    - not_null
+    - between:
+        arguments:
+          min_value: 0
+          max_value: 10000
+  - name: failure_shrunk
+    data_type: double
+    description: (failures + prior mean * strength) / (mature companies + strength).
+    data_tests: *id_rate
+  - name: exit_prior_mean
+    data_type: double
+    data_tests: *id_rate
+  - name: exit_prior_strength
+    data_type: double
+    data_tests: *id_strength
+  - name: exit_shrunk
+    data_type: double
+    data_tests: *id_rate
+  - name: trend_first_year
+    data_type: integer
+  - name: trend_last_year
+    data_type: integer
+  - name: trend_counts
+    data_type: bigint[]
+    description: Companies per batch year in the trend window, oldest first.
+  - name: trend_totals
+    data_type: bigint[]
+    description: All companies per batch year in the trend window, oldest first.
+  config:
+    contract:
+      enforced: true

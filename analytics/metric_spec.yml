@@ -93,3 +93,21 @@ metrics:
     value: survival.cox.terms[0].hazard_ratio
     expected: [1.0, 2.5]
     decision: Do consumer startups shut down more often than B2B startups of the same age, and by how much?
+
+  - name: Market failure prior
+    definition: The failure rate every market is shrunk toward, pooled over markets with at least 10 mature companies, and how many companies of evidence the prior is worth.
+    grain: whole dataset (one prior for all markets)
+    filters: Mature cohorts only. Markets with fewer than 10 mature companies do not shape the prior.
+    source: mart_market_rates.failure_prior_mean and failure_prior_strength, rechecked by markets.py
+    value: markets.baseline.failure
+    expected: [0.15, 0.45]
+    decision: How far should one market's own record move its failure rate away from the YC average?
+
+  - name: Market verdict, share trend
+    definition: Yearly growth of a market's share of each batch from a quasi binomial regression over the last 6 full batch years. Rising or cooling only when the 95% interval excludes 1. The value checked is cluster 0's multiplier.
+    grain: a map cluster
+    filters: Clusters with fewer than 15 companies in the window are not fitted and count as steady.
+    source: markets.py, from mart_market_rates.trend_counts and trend_totals
+    value: markets.rows[0].growth.multiplier
+    expected: [0.2, 5.0]
+    decision: Is new competition in this market growing faster than YC as a whole, beyond what noise explains?

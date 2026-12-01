@@ -18,7 +18,7 @@ exposures:
     label: YC Gap Map (metrics page)
     type: dashboard
     maturity: medium
-    description: KPI tiles, cohort survival, rising and cooling sectors, and the sectors that fail most.
+    description: KPI tiles, cohort survival, rising and cooling sectors, the sectors that fail most, and a verdict for every market.
     owner:
       name: marinasofia
     depends_on:
@@ -27,3 +27,4 @@ exposures:
       - ref('mart_cluster_momentum')
       - ref('mart_industry_outcomes')
       - ref('mart_cluster_outcomes')
+      - ref('mart_market_rates')

@@ -4,7 +4,7 @@
 import "./style.css";
 import "./metrics.css";
 import { STATUS_COLORS } from "./colors";
-import { loadMetrics, type Cohort, type CurvePoint, type Dying, type Metrics, type Survival, type Trend } from "./metrics-data";
+import { loadMetrics, type Cohort, type CurvePoint, type Dying, type MarketGrowth, type Metrics, type ShrunkRate, type Survival, type Trend } from "./metrics-data";
 
 const SVG = "http://www.w3.org/2000/svg";
 const STACK: (keyof Cohort & ("active" | "acquired" | "public" | "inactive"))[] = ["active", "acquired", "public", "inactive"];
@@ -224,6 +224,66 @@ function dyingTable(m: Metrics, mode: "sectors" | "clusters"): void {
     [2, 3, 4, 5, 6, 7]);
 }
 
+const VERDICT_ORDER = ["Hot", "New and hot", "Crowding into risk", "Quiet and durable", "Steady", "Cooling", "Risky and quiet", "Too new to judge"];
+
+function rangePct(r: ShrunkRate): string {
+  return `${pct(r.shrunk)} (${pct(r.lower)} to ${pct(r.upper)})`;
+}
+
+function growthText(g: MarketGrowth): string {
+  if (g.multiplier === undefined || g.lower === undefined || g.upper === undefined) {
+    return `${g.window_companies} new since ${g.first_year}, too few to fit`;
+  }
+  const s = (x: number) => `${x >= 1 ? "+" : ""}${Math.round((x - 1) * 100)}%`;
+  return `${s(g.multiplier)} a year (${s(g.lower)} to ${s(g.upper)})`;
+}
+
+function verdictTable(m: Metrics, verdict: string): void {
+  const rows = m.markets.rows
+    .filter((r) => verdict === "all" || r.verdict === verdict)
+    .sort((a, b) => VERDICT_ORDER.indexOf(a.verdict) - VERDICT_ORDER.indexOf(b.verdict) || a.name.localeCompare(b.name));
+  const actions = new Map<string, string>();
+  for (const r of rows) if (!actions.has(r.verdict)) actions.set(r.verdict, r.action);
+  $("verdict-actions").replaceChildren(...[...actions].map(([v, a]) => {
+    const item = el("div", undefined, "verdict-action");
+    const tag = el("span", v, "verdict-tag");
+    tag.dataset.verdict = v;
+    item.append(tag, el("span", a));
+    return item;
+  }));
+  table("verdicts", ["Market", "Verdict", "Mature companies", "Failure rate", "Exit rate", "Share of each batch"],
+    rows.map((r) => {
+      const name = el("span", r.name);
+      const v = el("span", r.verdict, "verdict-tag");
+      v.dataset.verdict = r.verdict;
+      const spark_ = el("span", undefined, "spark-cell");
+      spark_.append(spark(r.growth.counts), el("span", growthText(r.growth)));
+      return [name, v, num(r.mature_companies), rangePct(r.failure), rangePct(r.exit), spark_];
+    }),
+    [2, 3, 4]);
+}
+
+function verdicts(m: Metrics): void {
+  const mk = m.markets;
+  const level = Math.round(mk.interval * 100);
+  $("verdict-sub").textContent =
+    `Failure and exit rates are for companies from batches at least 5 years old, pulled toward the YC average (${pct(mk.baseline.failure)} failed, ` +
+    `${pct(mk.baseline.exit)} exited) in proportion to how little evidence a market has. Ranges are ${level}% intervals. ` +
+    `A market is riskier or safer than YC only when its whole range is on one side of the average. Share of each batch is the yearly change in the market's share ` +
+    `of new YC companies, fitted over the last six full batch years; it counts as rising or cooling only when its range excludes zero.`;
+  const sel = $("verdict-filter") as HTMLSelectElement;
+  const opts = [["all", `All ${mk.rows.length} markets`]].concat(
+    VERDICT_ORDER.filter((v) => mk.verdict_counts[v]).map((v) => [v, `${v} (${mk.verdict_counts[v]})`]),
+  );
+  sel.replaceChildren(...opts.map(([value, label]) => {
+    const o = el("option", label);
+    o.value = value;
+    return o;
+  }));
+  sel.addEventListener("change", () => verdictTable(m, sel.value));
+  verdictTable(m, "all");
+}
+
 /** Survival curve with its 95 percent interval as a band, plus a crosshair tooltip. */
 function survivalChart(curve: CurvePoint[]): void {
   const box = $("surv-chart");
@@ -355,6 +415,7 @@ function setup(m: Metrics): void {
   cohortTable(m.cohorts);
   survivalChart(m.survival.curve);
   survivalTables(m);
+  verdicts(m);
   definitions(m);
   let resizeTimer = 0;
   window.addEventListener("resize", () => {

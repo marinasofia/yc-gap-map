@@ -396,3 +396,74 @@ tbody tr:hover {
     gap: 14px;
   }
 }
+
+/* Market verdicts */
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.field select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.verdict-tag {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--hover);
+}
+
+.verdict-tag[data-verdict="Hot"],
+.verdict-tag[data-verdict="New and hot"] {
+  background: #fde6df;
+  color: #9a2f17;
+}
+
+.verdict-tag[data-verdict="Crowding into risk"],
+.verdict-tag[data-verdict="Risky and quiet"] {
+  background: #ececec;
+  color: #3a3a3c;
+}
+
+.verdict-tag[data-verdict="Quiet and durable"] {
+  background: #e2f1e6;
+  color: #1f6a35;
+}
+
+.verdict-actions {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.verdict-action {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.verdict-action .verdict-tag {
+  justify-self: start;
+}
+
+@media (max-width: 560px) {
+  .verdict-action {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

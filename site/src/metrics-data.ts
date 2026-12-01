@@ -94,6 +94,50 @@ export interface Definition {
   decision: string;
 }
 
+export interface ShrunkRate {
+  events: number;
+  raw: number | null;
+  shrunk: number;
+  lower: number;
+  upper: number;
+}
+
+export interface MarketGrowth {
+  first_year: number;
+  last_year: number;
+  counts: number[];
+  window_companies: number;
+  multiplier?: number;
+  lower?: number;
+  upper?: number;
+  dispersion?: number;
+  converged?: boolean;
+  fitted?: false;
+}
+
+export interface MarketRow {
+  cluster: number;
+  name: string;
+  mature_companies: number;
+  failure: ShrunkRate;
+  exit: ShrunkRate;
+  survival_class: "riskier" | "safer" | "average" | "too new";
+  growth: MarketGrowth;
+  growth_class: "rising" | "steady" | "cooling";
+  endpoint_trend: string;
+  verdict: string;
+  action: string;
+}
+
+export interface Markets {
+  interval: number;
+  min_judged: number;
+  baseline: { failure: number; exit: number };
+  prior_strength: { failure: number; exit: number };
+  verdict_counts: Record<string, number>;
+  rows: MarketRow[];
+}
+
 export interface Metrics {
   kpis: Kpis;
   dbt: { models: number; tests: number };
@@ -104,6 +148,7 @@ export interface Metrics {
   dying_clusters: Dying[];
   hazard: HazardRow[];
   survival: Survival;
+  markets: Markets;
   definitions: Definition[];
 }
 
