@@ -8,7 +8,7 @@
 
 <p align="center">
 <a href="https://github.com/marinasofia/yc-gap-map/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/marinasofia/yc-gap-map/actions/workflows/ci.yml/badge.svg?branch=main&event=push"></a>
-<img alt="dbt tests" src="https://img.shields.io/badge/dbt%20tests-112%20passing-2ea44f">
+<img alt="dbt tests" src="https://img.shields.io/badge/dbt%20tests-119%20passing-2ea44f">
 <img alt="Python" src="https://img.shields.io/badge/python-3.12-3776ab">
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
@@ -30,7 +30,7 @@ Founders choosing what to build and investors choosing where to look ask the sam
 - **Consumer social fails most.** 61% of 99 mature Social companies are inactive, against 27% across YC. *So what:* a social pitch needs a clear reason this time is different. The graveyard layer lists the companies that tried.
 - **Years 2 to 5 are the danger zone.** Shutdown risk peaks at about 6% a year, then falls under half that after year 8. Consumer startups shut down 1.4x as often as B2B startups of the same age (95% interval 1.04 to 1.97). *So what:* plan runway for the peak, not for year one.
 - **Hardware is crowding in.** Drones grew from 6 to 27 companies a year (3.1x as a share of each batch) and industrial robots 2.9x, from 2024 to 2026. *So what:* a new entrant competes with the newest batches; look for the empty space next to these clusters instead.
-- **7 of 147 Requests for Startups have no matching YC company,** including handheld development, asked in 2009. *So what:* YC has already said it wants these, which makes them the cheapest ideas to validate first.
+- **Only 1 of 147 Requests for Startups has no YC company found building it:** development on handhelds, asked in 2009. Automatic matching flagged 7; reading the closest companies found answers for 6. *So what:* almost everything YC asks for gets built, so an idea's presence on the list is not evidence of a gap.
 
 Every number has a written definition and an expected range that the build checks: see the [metric spec](analytics/metric_spec.yml).
 
@@ -38,9 +38,9 @@ Every number has a written definition and an expected range that the build check
 
 | | |
 |---|---|
-| **Machine learning** | Local sentence embeddings, UMAP and HDBSCAN, with measured silhouette and seed stability |
+| **Machine learning** | Local sentence embeddings, UMAP and HDBSCAN, with measured silhouette and seed stability; request matching evaluated on 180 labeled pairs |
 | **Statistics** | Survival analysis on status history rebuilt from git: Kaplan Meier with late entry, Cox model |
-| **Analytics engineering** | dbt on DuckDB: 20 models, 112 tests, golden questions with known answers, reconciliation against the Python pipeline |
+| **Analytics engineering** | dbt on DuckDB: 21 models, 119 tests, golden questions with known answers, reconciliation against the Python pipeline |
 | **Data engineering** | 8 step pipeline, one command rebuild, monthly refresh by pull request |
 | **App** | TypeScript and Canvas with linked views, static on GitHub Pages |
 
