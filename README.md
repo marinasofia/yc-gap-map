@@ -13,7 +13,7 @@
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
-![Twenty years of YC filling the map batch by batch, colored by status](docs/images/time-slider.gif)
+![Switching the target between most active, fastest growing, most shut downs, most acquired and longest lasting markets](docs/images/explorer.gif)
 
 ## About
 
