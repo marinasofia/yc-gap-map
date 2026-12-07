@@ -366,7 +366,7 @@ function survivalTables(m: Metrics): void {
     const h = m.hazard.find((r) => r.group_type === "era" && r.group_name === era && r.age_band === band);
     return h ? pct(h.shutdown_rate, 1) : "";
   };
-  table("hazard", ["Age (years)", "All", ...eras.map((e) => e.replace(" and later", "+").replace(" to ", " to "))],
+  table("hazard", ["Age (years)", "All", ...eras.map((e) => e.replace(" and later", "+"))],
     all.map((h) => [h.age_band, pct(h.shutdown_rate, 1), ...eras.map((e) => cell(e, h.age_band))]),
     [1, ...eras.map((_, i) => i + 2)]);
 
